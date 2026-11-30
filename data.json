@@ -1,55 +1,5 @@
 {
   "TW": {
-    "2026-11-23": {
-      "date": "2026-11-23",
-      "dayOfWeek": "一",
-      "taiexClose": "36,811.89 (+2.16%)",
-      "taiexChange": "+778.60",
-      "taiexPercent": "+2.16%",
-      "taiexVolume": "證交所盤後結算",
-      "marketNature": "【策略一：動能爆發 + 斐波那契 38.2% 回踩】證交所 2026-11-23 官方結算（漲幅 ≥ 8.5% 且放量 ≥ 1.8 倍）",
-      "sectors": [
-        {
-          "name": "強勢動能突破掃描",
-          "grade": "S級",
-          "note": "已核對 2026-11-23 官方收盤價"
-        }
-      ],
-      "candidates": [
-        {
-          "symbol": "6614.TW",
-          "code": "6614",
-          "name": "資拓宏宇",
-          "sector": "上市 (TWSE) ‧ 強勢動能突破股",
-          "close": 44.75,
-          "change": "+9.95%",
-          "volume": "4,716 張",
-          "volRatio": "2.52 倍 (動能放量突破)",
-          "maStatus": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
-          "boxDays": "20 交易日箱型動能突破",
-          "boxRange": "31.1 ～ 44.0",
-          "breakoutPrice": "44.0",
-          "breakoutReason": "【動能突破策略】單日強漲 +9.95% 並放量 2.52 倍衝破箱型上緣 (44.0)，靜待斐波那契 38.2% 回踩。",
-          "strategy": "等斐波那契 38.2% 回踩",
-          "entryZone": "39.6 ～ 41.5",
-          "entryPrice": "40.0",
-          "stopLossPrice": "35.6",
-          "stopLossNum": 35.6,
-          "valuation": {
-            "isQualified": false,
-            "forwardEps": 1.53,
-            "forwardPe": 29.2,
-            "pegRatio": 1.46,
-            "fairValueZone": "22.9 ～ 33.7 元 (15~22x PE)",
-            "valuationStatus": "動態 PE 偏高 (29.2x / PEG 1.46)，不符合低估值安全邊際",
-            "valuationGrade": "C (高估值過熱)"
-          },
-          "noBuyCondition": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (35.6) 結構失效嚴禁抄底",
-          "score": 100.0,
-          "rank": 1
-        }
-      ]
-    },
     "2026-11-24": {
       "date": "2026-11-24",
       "dayOfWeek": "二",
@@ -117,26 +67,91 @@
         }
       ],
       "candidates": []
+    },
+    "2026-11-30": {
+      "date": "2026-11-30",
+      "dayOfWeek": "一",
+      "taiexClose": "41,119.55 (+4.61%)",
+      "taiexChange": "+1,811.47",
+      "taiexPercent": "+4.61%",
+      "taiexVolume": "證交所盤後結算",
+      "marketNature": "【策略一：動能爆發 + 斐波那契 38.2% 回踩】證交所 2026-11-30 官方結算（漲幅 ≥ 8.5% 且放量 ≥ 1.8 倍）",
+      "sectors": [
+        {
+          "name": "強勢動能突破掃描",
+          "grade": "S級",
+          "note": "已核對 2026-11-30 官方收盤價"
+        }
+      ],
+      "candidates": [
+        {
+          "symbol": "2413.TW",
+          "code": "2413",
+          "name": "環科",
+          "sector": "上市 (TWSE) ‧ 強勢動能突破股",
+          "close": 59.4,
+          "change": "+10.00%",
+          "volume": "49,421 張",
+          "volRatio": "7.13 倍 (動能放量突破)",
+          "maStatus": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "boxDays": "20 交易日箱型動能突破",
+          "boxRange": "40.4 ～ 54.7",
+          "breakoutPrice": "54.7",
+          "breakoutReason": "【動能突破策略】單日強漲 +10.00% 並放量 7.13 倍衝破箱型上緣 (54.7)，靜待斐波那契 38.2% 回踩。",
+          "strategy": "等斐波那契 38.2% 回踩",
+          "entryZone": "52.1 ～ 54.9",
+          "entryPrice": "52.6",
+          "stopLossPrice": "46.7",
+          "stopLossNum": 46.7,
+          "valuation": {
+            "isQualified": true,
+            "forwardEps": 2.88,
+            "forwardPe": 20.6,
+            "pegRatio": 0.17,
+            "fairValueZone": "43.2 ～ 63.4 元 (15~22x PE)",
+            "valuationStatus": "合理成長區間 (PE 20.6x / PEG 0.17)，符合低估值提前佈局標準",
+            "valuationGrade": "A (穩健成長)"
+          },
+          "noBuyCondition": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (46.7) 結構失效嚴禁抄底",
+          "score": 100.0,
+          "rank": 1
+        },
+        {
+          "symbol": "2618.TW",
+          "code": "2618",
+          "name": "長榮航",
+          "sector": "上市 (TWSE) ‧ 強勢動能突破股",
+          "close": 49.95,
+          "change": "+9.90%",
+          "volume": "111,623 張",
+          "volRatio": "2.41 倍 (動能放量突破)",
+          "maStatus": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "boxDays": "20 交易日箱型動能突破",
+          "boxRange": "42.0 ～ 49.0",
+          "breakoutPrice": "49.0",
+          "breakoutReason": "【動能突破策略】單日強漲 +9.90% 並放量 2.41 倍衝破箱型上緣 (49.0)，靜待斐波那契 38.2% 回踩。",
+          "strategy": "等斐波那契 38.2% 回踩",
+          "entryZone": "46.8 ～ 48.0",
+          "entryPrice": "47.3",
+          "stopLossPrice": "44.0",
+          "stopLossNum": 44.0,
+          "valuation": {
+            "isQualified": true,
+            "forwardEps": 5.14,
+            "forwardPe": 9.7,
+            "pegRatio": 0.04,
+            "fairValueZone": "77.1 ～ 113.1 元 (15~22x PE)",
+            "valuationStatus": "合理價值黃金區 (PE 9.7x / PEG 0.04)，具獲利成長安全邊際",
+            "valuationGrade": "S (基本面+技術雙優)"
+          },
+          "noBuyCondition": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (44.0) 結構失效嚴禁抄底",
+          "score": 99.9,
+          "rank": 2
+        }
+      ]
     }
   },
   "US": {
-    "2026-11-20": {
-      "date": "2026-11-20",
-      "dayOfWeek": "五",
-      "taiexClose": "23,108.82 (-3.23%)",
-      "taiexChange": "-770.38",
-      "taiexPercent": "-3.23%",
-      "taiexVolume": "47.0 億股",
-      "marketNature": "美股科技與半導體量化突破篩選（含 Forward PE / PEG 雙重驗證）",
-      "sectors": [
-        {
-          "name": "美股 AI 與高速傳輸",
-          "grade": "觀察級",
-          "note": "監控費半與那斯達克動向"
-        }
-      ],
-      "candidates": []
-    },
     "2026-11-23": {
       "date": "2026-11-23",
       "dayOfWeek": "一",
@@ -204,31 +219,26 @@
         }
       ],
       "candidates": []
-    }
-  },
-  "RS": {
-    "2026-11-23": {
-      "date": "2026-11-23",
+    },
+    "2026-11-30": {
+      "date": "2026-11-30",
       "dayOfWeek": "一",
-      "taiexClose": "36,811.89 (+2.16%)",
-      "taiexChange": "+778.60",
-      "taiexPercent": "證交所 2026-11-23 實盤核實",
-      "taiexVolume": "證交所盤後結算",
-      "marketNature": "【策略二：純上市價值領頭羊】排除漲停過熱股，專挑漲幅 3~8.4% 且動態 PE ≤ 28x、PEG ≤ 1.25 之低估值基本面優選股",
+      "taiexClose": "24,469.73 (+1.41%)",
+      "taiexChange": "+340.23",
+      "taiexPercent": "+1.41%",
+      "taiexVolume": "82.0 億股",
+      "marketNature": "美股科技與半導體量化突破篩選（含 Forward PE / PEG 雙重驗證）",
       "sectors": [
         {
-          "name": "純上市低估值領頭羊 (排除上櫃興櫃)",
-          "grade": "S級催化",
-          "note": "證交所 2026-11-23 MI_INDEX 核實"
-        },
-        {
-          "name": "財報 EPS 嚴格過濾 (PE ≤ 28x)",
-          "grade": "A級催化",
-          "note": "杜絕高本益比純題材炒作"
+          "name": "美股 AI 與高速傳輸",
+          "grade": "觀察級",
+          "note": "監控費半與那斯達克動向"
         }
       ],
       "candidates": []
-    },
+    }
+  },
+  "RS": {
     "2026-11-24": {
       "date": "2026-11-24",
       "dayOfWeek": "二",
@@ -308,6 +318,28 @@
           "name": "純上市低估值領頭羊 (排除上櫃興櫃)",
           "grade": "S級催化",
           "note": "證交所 2026-11-27 MI_INDEX 核實"
+        },
+        {
+          "name": "財報 EPS 嚴格過濾 (PE ≤ 28x)",
+          "grade": "A級催化",
+          "note": "杜絕高本益比純題材炒作"
+        }
+      ],
+      "candidates": []
+    },
+    "2026-11-30": {
+      "date": "2026-11-30",
+      "dayOfWeek": "一",
+      "taiexClose": "41,119.55 (+4.61%)",
+      "taiexChange": "+1,811.47",
+      "taiexPercent": "證交所 2026-11-30 實盤核實",
+      "taiexVolume": "證交所盤後結算",
+      "marketNature": "【策略二：純上市價值領頭羊】排除漲停過熱股，專挑漲幅 3~8.4% 且動態 PE ≤ 28x、PEG ≤ 1.25 之低估值基本面優選股",
+      "sectors": [
+        {
+          "name": "純上市低估值領頭羊 (排除上櫃興櫃)",
+          "grade": "S級催化",
+          "note": "證交所 2026-11-30 MI_INDEX 核實"
         },
         {
           "name": "財報 EPS 嚴格過濾 (PE ≤ 28x)",
