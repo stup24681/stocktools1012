@@ -371,3 +371,167 @@ def process_tw_day(twse_data):
     rs_record = {
         "date": t_date,
         "indexName": "臺灣加權指數 (純上市潛力股)",
+        "indexClose": twse_data["indexClose"],
+        "indexChange": twse_data["indexChange"],
+        "indexPct": twse_data["indexPct"],
+        "statusText": f"篩出 {len(rs_candidates)} 檔低估值潛力股",
+        "volumeText": "100% 純上市 (TWSE)",
+        "candidates": rs_candidates
+    }
+
+    return tw_record, rs_record
+
+
+def fetch_us_last_5_days():
+    """
+    🇺🇸 自動取得美股近 5 個已結算交易日數據
+    """
+    records = []
+    try:
+        spy = yf.Ticker("SPY").history(period="15d")
+        if spy is None or len(spy) < 6:
+            return []
+
+        watchlist = ["NVDA", "PLTR", "APP", "SMCI", "CRWD", "ARM", "AVGO", "TSLA", "COIN", "MSTR", "META", "NFLX", "AMD", "NET", "SNOW", "SHOP", "UBER", "HOOD"]
+        stock_dfs = {}
+        for sym in watchlist:
+            try:
+                df = yf.Ticker(sym).history(period="3mo")
+                if df is not None and len(df) >= 25:
+                    stock_dfs[sym] = df
+            except Exception:
+                continue
+
+        # 針對 SPY 最近 5 個交易日逐日回溯篩選
+        recent_indices = range(len(spy) - 1, max(0, len(spy) - 1 - MAX_HISTORY_DAYS), -1)
+        for idx in recent_indices:
+            dt_obj = spy.index[idx]
+            last_dt = dt_obj.strftime("%Y-%m-%d")
+            spy_close = round(float(spy["Close"].iloc[idx]), 2)
+            spy_prev = round(float(spy["Close"].iloc[idx - 1]), 2)
+            spy_diff = round(spy_close - spy_prev, 2)
+            spy_pct = round((spy_diff / spy_prev) * 100, 2)
+
+            candidates = []
+            for sym, df in stock_dfs.items():
+                sub = df[df.index <= dt_obj]
+                if len(sub) < 22 or sub.index[-1].strftime("%Y-%m-%d") != last_dt:
+                    continue
+                close_p = round(float(sub["Close"].iloc[-1]), 2)
+                prev_p = round(float(sub["Close"].iloc[-2]), 2)
+                pct = round(((close_p - prev_p) / prev_p) * 100, 2)
+                if pct < MIN_GAIN_PCT:
+                    continue
+
+                hist = sub.iloc[:-1]
+                vol_today = float(sub["Volume"].iloc[-1])
+                avg_vol_5 = float(hist["Volume"].tail(5).mean())
+                if avg_vol_5 <= 0 or (vol_today / avg_vol_5) < MIN_VOL_RATIO:
+                    continue
+
+                ma5 = hist["Close"].tail(5).mean()
+                ma10 = hist["Close"].tail(10).mean()
+                ma20 = hist["Close"].tail(20).mean()
+                if not (close_p > ma5 > ma10 > ma20):
+                    continue
+
+                box_high = round(float(hist["High"].tail(20).max()), 2)
+                box_low = round(float(hist["Low"].tail(20).min()), 2)
+                if close_p <= box_high:
+                    continue
+
+                swing = close_p - box_low
+                fib382 = round(close_p - swing * 0.382, 2)
+                fib618 = round(close_p - swing * 0.618, 2)
+                tp1 = round(close_p + swing * 0.382, 2)
+                tp2 = round(box_high + (box_high - box_low), 2)
+
+                candidates.append({
+                    "code": sym,
+                    "name": sym,
+                    "market": "美股 (US)",
+                    "close": close_p,
+                    "changePct": pct,
+                    "volRatio": round(vol_today / avg_vol_5, 2),
+                    "maStructure": "5MA > 10MA > 20MA 強勢多頭排列",
+                    "breakoutDetail": f"突破 20 日箱型平台 ({box_low} ~ {box_high})",
+                    "entryZone": f"{round(fib382*0.99, 2)} ~ {round(fib382*1.02, 2)} (核心 {fib382})",
+                    "entryLow": round(fib382 * 0.99, 2),
+                    "entryHigh": round(fib382 * 1.02, 2),
+                    "stopLoss": fib618,
+                    "targetPrice": f"TP1: ${tp1} / TP2: ${tp2}",
+                    "score": 92,
+                    "forbidReason": f"跌破斐波 61.8% (${fib618}) 結構失效嚴禁抄底"
+                })
+
+            records.append({
+                "date": last_dt,
+                "indexName": "S&P 500 (SPY)",
+                "indexClose": spy_close,
+                "indexChange": spy_diff,
+                "indexPct": spy_pct,
+                "statusText": f"{'+' if spy_pct >= 0 else ''}{spy_pct}%",
+                "volumeText": "美股盤後結算",
+                "candidates": candidates
+            })
+    except Exception as e:
+        print(f"[Warn] 美股 5 日資料抓取異常: {e}")
+    return records
+
+
+def main():
+    print("=== 啟動盤後量化選股與 5 日歷史自動補齊引擎 ===")
+    db = load_existing_data()
+
+    # 清除可能因盤中誤抓而殘留的未結算今日紀錄
+    now_tw = datetime.now(TW_TZ)
+    today_str = now_tw.strftime("%Y-%m-%d")
+    if now_tw.hour < 14 or (now_tw.hour == 14 and now_tw.minute < 35):
+        db["TW"] = [r for r in db["TW"] if r.get("date") != today_str]
+        db["RS"] = [r for r in db["RS"] if r.get("date") != today_str]
+
+    existing_tw_dates = {r.get("date") for r in db["TW"]}
+
+    # 往回探測最多 12 個日曆日，確保抓取並補齊滿 5 個已結算交易日
+    new_tw_map = {r["date"]: r for r in db["TW"]}
+    new_rs_map = {r["date"]: r for r in db["RS"]}
+
+    valid_days_found = 0
+    for offset in range(0, 12):
+        if valid_days_found >= MAX_HISTORY_DAYS:
+            break
+        target_dt = now_tw - timedelta(days=offset)
+        if target_dt.weekday() >= 5:
+            continue
+        d_str = target_dt.strftime("%Y-%m-%d")
+
+        # 若該交易日已存在且不是最新一天（非需刷新日），直接計入
+        if d_str in existing_tw_dates and offset > 0:
+            valid_days_found += 1
+            continue
+
+        twse_data = fetch_twse_by_date(target_dt)
+        if twse_data:
+            tw_rec, rs_rec = process_tw_day(twse_data)
+            new_tw_map[d_str] = tw_rec
+            new_rs_map[d_str] = rs_rec
+            valid_days_found += 1
+            time.sleep(1.5)  # 避免對證交所請求過快
+
+    # 依日期新到舊排序並保留最新 5 個交易日
+    db["TW"] = sorted(new_tw_map.values(), key=lambda x: x["date"], reverse=True)[:MAX_HISTORY_DAYS]
+    db["RS"] = sorted(new_rs_map.values(), key=lambda x: x["date"], reverse=True)[:MAX_HISTORY_DAYS]
+
+    # 更新並補齊美股近 5 個已結算交易日
+    us_records = fetch_us_last_5_days()
+    if us_records:
+        db["US"] = us_records[:MAX_HISTORY_DAYS]
+
+    db["lastUpdated"] = now_tw.strftime("%Y-%m-%d %H:%M:%S CST")
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(db, f, ensure_ascii=False, indent=2)
+    print(f"=== 更新完成 ({db['lastUpdated']})，台股目前保有 {len(db['TW'])} 個交易日頁籤 ===")
+
+
+if __name__ == "__main__":
+    main()
