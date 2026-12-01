@@ -1,619 +1,494 @@
-import os
 import json
-import datetime
-from datetime import timedelta
+import os
+import re
+import time
 import urllib3
+from datetime import datetime, timedelta, timezone
 import requests
+import pandas as pd
 import yfinance as yf
 
-# 關閉證交所 SSL 憑證鏈在 Linux 虛擬機上可能產生的警告
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-# ==========================================
-# 全域量化篩選參數設定
-# ==========================================
+TW_TZ = timezone(timedelta(hours=8))
+DATA_FILE = "data.json"
 MAX_HISTORY_DAYS = 5
+
+# 經典動能突破門檻 (TW / US 專用)
 MIN_GAIN_PCT = 8.5
 MIN_VOL_RATIO = 1.8
-HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://www.twse.com.tw/"
 }
 
 
-def get_taiwan_today_str():
-    """取得台灣時區 (UTC+8) 今日日期字串 YYYY-MM-DD"""
-    now_tw = datetime.datetime.now(datetime.timezone.utc) + timedelta(hours=8)
-    return now_tw.strftime("%Y-%m-%d")
-
-
-def fetch_twse_official_daily_quotes_with_fallback():
-    """
-    【最新交易日自動探測與官方報價引擎】
-    不依賴更新較慢的 FMTQIK，直接從台灣今日日期往回探測近 5 天，
-    向證交所每日收盤行情總表 (MI_INDEX) 請求數據（15:00 盤後即已結算），
-    保證 16:05 執行時第一時間拿到當日最新收盤價！
-    """
-    now_tw = datetime.datetime.now(datetime.timezone.utc) + timedelta(hours=8)
-
-    for offset in range(6):
-        check_dt = now_tw - timedelta(days=offset)
-        # 跳過週六(5)、週日(6)
-        if check_dt.weekday() >= 5:
-            continue
-
-        target_date_str = check_dt.strftime("%Y-%m-%d")
-        yyyymmdd = check_dt.strftime("%Y%m%d")
-
+def load_existing_data():
+    if os.path.exists(DATA_FILE):
         try:
-            url = f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={yyyymmdd}&type=ALLBUT0999"
-            res = requests.get(url, headers=HTTP_HEADERS, timeout=25, verify=False)
-            if res.status_code != 200:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                for key in ["TW", "US", "RS"]:
+                    if key not in data or not isinstance(data[key], list):
+                        data[key] = []
+                return data
+        except Exception as e:
+            print(f"[Warn] 讀取舊有 data.json 失敗，將建立新檔: {e}")
+    return {"TW": [], "US": [], "RS": [], "lastUpdated": ""}
+
+
+def parse_float(val_str):
+    if val_str is None:
+        return None
+    s = str(val_str).replace(",", "").replace("+", "").strip()
+    if s in ["", "--", "---", "N/A", "X"]:
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def fetch_twse_daily_all():
+    """
+    直連台灣證交所 MI_INDEX 探測最新已結算盤後交易日與全市場純上市股票行情
+    """
+    now_tw = datetime.now(TW_TZ)
+    for offset in range(0, 7):
+        target_dt = now_tw - timedelta(days=offset)
+        if target_dt.weekday() >= 5:
+            continue
+        date_str = target_dt.strftime("%Y%m%d")
+        display_date = target_dt.strftime("%Y-%m-%d")
+        url = f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={date_str}&type=ALLBUT0999"
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=15, verify=False)
+            if resp.status_code != 200:
+                continue
+            payload = resp.json()
+            if payload.get("stat") != "OK":
                 continue
 
-            data = res.json()
-            if data.get("stat") != "OK":
-                print(f"探測 {target_date_str}：證交所尚無盤後資料 (stat={data.get('stat')})")
-                continue
-
-            returned_date = str(data.get("date", "")).strip()
-            if returned_date and returned_date != yyyymmdd:
-                continue
-
-            quotes_map = {}
-            taiex_summary = None
-            tables = data.get("tables", [])
-
+            # 解析大盤加權指數
+            index_close = None
+            index_change = None
+            index_pct = None
+            tables = payload.get("tables", [])
             for tbl in tables:
                 title = tbl.get("title", "")
-                # 1. 解析大盤加權指數最新收盤
                 if "價格指數" in title or "大盤統計資訊" in title:
                     for row in tbl.get("data", []):
-                        if "發行量加權股價指數" in str(row[0]):
-                            try:
-                                close_idx = float(str(row[1]).replace(",", ""))
-                                sign_str = str(row[2])
-                                diff_pts = float(str(row[3]).replace(",", ""))
-                                change_pts = -diff_pts if "-" in sign_str else diff_pts
-                                pct = float(str(row[4]).replace(",", "").replace("%", ""))
-                                if "-" in sign_str and pct > 0:
-                                    pct = -pct
-                                s_char = "+" if change_pts >= 0 else ""
-                                taiex_summary = {
-                                    "close": f"{close_idx:,.2f} ({s_char}{pct:.2f}%)",
-                                    "change": f"{s_char}{change_pts:,.2f}",
-                                    "percent": f"{s_char}{pct:.2f}%",
-                                    "volume": "證交所盤後結算"
-                                }
-                            except Exception:
-                                pass
+                        if len(row) >= 5 and "發行量加權股價指數" in str(row[0]):
+                            index_close = parse_float(row[1])
+                            sign = -1 if "-" in str(row[2]) else 1
+                            diff_val = parse_float(row[3])
+                            pct_val = parse_float(row[4])
+                            if diff_val is not None:
+                                index_change = round(sign * abs(diff_val), 2)
+                            if pct_val is not None:
+                                index_pct = round(sign * abs(pct_val), 2)
+                            break
 
-                # 2. 解析全市場純上市普通股收盤行情
-                if "每日收盤行情" in title:
+            # 解析全市場純上市個股 (4碼純數字普通股)
+            stocks = {}
+            for tbl in tables:
+                fields = tbl.get("fields", [])
+                if "證券代號" in fields and "收盤價" in fields:
+                    idx_code = fields.index("證券代號")
+                    idx_name = fields.index("證券名稱")
+                    idx_vol = fields.index("成交股數")
+                    idx_close = fields.index("收盤價")
+                    idx_sign = fields.index("漲跌(+/-)") if "漲跌(+/-)" in fields else -1
+                    idx_diff = fields.index("漲跌價差") if "漲跌價差" in fields else -1
+
                     for row in tbl.get("data", []):
-                        code = str(row[0]).strip()
-                        if len(code) != 4 or not code.isdigit() or code.startswith("00"):
+                        code = str(row[idx_code]).strip()
+                        # 嚴格限定 4 碼純上市普通股 (排除 00xx ETF、權證、上櫃、興櫃)
+                        if not re.match(r"^[1-9]\d{3}$", code):
                             continue
-                        try:
-                            vol_shares = int(str(row[2]).replace(",", ""))
-                            vol_lots = int(vol_shares / 1000)
-                            close_str = str(row[8]).replace(",", "").strip()
-                            if not close_str or close_str == "--":
-                                continue
-                            close_val = float(close_str)
-                            sign_html = str(row[9])
-                            diff_val = float(str(row[10]).replace(",", ""))
-                            change_val = -diff_val if "-" in sign_html else diff_val
-                            prev_close = close_val - change_val
-                            pct = (change_val / prev_close * 100.0) if prev_close > 0 else 0.0
-
-                            quotes_map[code] = {
-                                "code": code,
-                                "name": str(row[1]).strip(),
-                                "close": round(close_val, 2),
-                                "change": round(change_val, 2),
-                                "pct": round(pct, 2),
-                                "vol_lots": vol_lots,
-                                "date": target_date_str
-                            }
-                        except (ValueError, IndexError):
+                        close_p = parse_float(row[idx_close])
+                        vol_shares = parse_float(row[idx_vol])
+                        if close_p is None or close_p <= 0 or vol_shares is None:
                             continue
 
-            if len(quotes_map) > 500:
-                if not taiex_summary:
-                    taiex_summary = fetch_twse_market_summary_fallback(target_date_str)
-                print(f"成功鎖定最新交易日 {target_date_str}，共載入 {len(quotes_map)} 檔純上市官方收盤數據！")
-                return target_date_str, quotes_map, taiex_summary
+                        diff_p = parse_float(row[idx_diff]) if idx_diff >= 0 else 0.0
+                        if diff_p is None:
+                            diff_p = 0.0
+                        if idx_sign >= 0 and "-" in str(row[idx_sign]):
+                            diff_p = -abs(diff_p)
 
-        except Exception as e:
-            print(f"探測 {target_date_str} 異常: {e}")
+                        prev_close = close_p - diff_p
+                        pct = round((diff_p / prev_close) * 100, 2) if prev_close > 0 else 0.0
+                        vol_lots = int(vol_shares // 1000)
 
-    return get_taiwan_today_str(), {}, {"close": "盤後結算中", "change": "--", "percent": "--", "volume": "--"}
+                        stocks[code] = {
+                            "code": code,
+                            "name": str(row[idx_name]).strip(),
+                            "close": round(close_p, 2),
+                            "change": round(diff_p, 2),
+                            "changePct": pct,
+                            "volumeLots": vol_lots
+                        }
 
-
-def fetch_twse_market_summary_fallback(target_date_str):
-    """大盤指數與成交金額備援查詢"""
-    try:
-        url = "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json"
-        res = requests.get(url, headers=HTTP_HEADERS, timeout=15, verify=False)
-        if res.status_code == 200:
-            data = res.json()
-            if "data" in data and len(data["data"]) > 0:
-                last_row = data["data"][-1]
-                vol_yuan = float(str(last_row[2]).replace(",", ""))
-                vol_billion = round(vol_yuan / 100000000.0, 2)
-                close_idx = float(str(last_row[4]).replace(",", ""))
-                change_pts = float(str(last_row[5]).replace(",", ""))
-                prev_idx = close_idx - change_pts
-                pct = (change_pts / prev_idx * 100.0) if prev_idx > 0 else 0.0
-                sign = "+" if change_pts >= 0 else ""
+            if len(stocks) > 500:
+                print(f"[Info] 成功取得證交所 {display_date} 官方盤後總表，共 {len(stocks)} 檔純上市股票。")
                 return {
-                    "close": f"{close_idx:,.2f} ({sign}{pct:.2f}%)",
-                    "change": f"{sign}{change_pts:,.2f}",
-                    "percent": f"{sign}{pct:.2f}%",
-                    "volume": f"成交 {vol_billion:,.2f} 億"
+                    "date": display_date,
+                    "indexClose": index_close or 0.0,
+                    "indexChange": index_change or 0.0,
+                    "indexPct": index_pct or 0.0,
+                    "stocks": stocks
                 }
-    except Exception:
-        pass
-    return {"close": f"{target_date_str} 結算", "change": "--", "percent": "--", "volume": "--"}
+        except Exception as e:
+            print(f"[Warn] 探測 {display_date} 證交所資料異常: {e}")
+
+    return None
 
 
-def get_us_latest_trading_date():
-    """取得美股最新交易日"""
-    try:
-        ticker = yf.Ticker("^IXIC")
-        df = ticker.history(period="5d")
-        if not df.empty:
-            return df.index[-1].strftime("%Y-%m-%d")
-    except Exception:
-        pass
-    return get_taiwan_today_str()
-
-
-def fetch_us_market_summary():
-    """取得美股那斯達克 (^IXIC) 最新收盤資訊"""
-    try:
-        ticker = yf.Ticker("^IXIC")
-        df = ticker.history(period="5d")
-        if len(df) >= 2:
-            c = float(df["Close"].iloc[-1])
-            p = float(df["Close"].iloc[-2])
-            vol_b = round(float(df["Volume"].iloc[-1]) / 100000000.0, 1)
-            diff = c - p
-            pct = (diff / p * 100.0) if p > 0 else 0.0
-            sign = "+" if diff >= 0 else ""
-            return {
-                "close": f"{c:,.2f} ({sign}{pct:.2f}%)",
-                "change": f"{sign}{diff:,.2f}",
-                "percent": f"{sign}{pct:.2f}%",
-                "volume": f"{vol_b} 億股"
-            }
-    except Exception:
-        pass
-    return {"close": "盤後結算中", "change": "--", "percent": "--", "volume": "--"}
-
-
-def calculate_fundamental_valuation(ticker, official_close_price):
+def calculate_fundamental_valuation(ticker_symbol, current_price):
     """
-    財報 EPS 量化估值引擎 (PE Band × PEG 成長檢驗)
+    專供【潛力股】使用的財報 EPS 量化估值引擎 (PE Band 15~22x + PEG 成長檢驗)
     """
     try:
-        info = ticker.info or {}
-        fwd_eps = info.get("forwardEps") or info.get("trailingEps")
-        peg = info.get("pegRatio")
+        tk = yf.Ticker(ticker_symbol)
+        info = tk.info or {}
+        forward_eps = info.get("forwardEps") or info.get("trailingEps")
+        earnings_growth = info.get("earningsQuarterlyGrowth") or info.get("earningsGrowth")
 
-        if fwd_eps and float(fwd_eps) > 0:
-            fwd_eps = round(float(fwd_eps), 2)
-            fwd_pe = round(official_close_price / fwd_eps, 1)
-            fair_low = round(fwd_eps * 15.0, 1)
-            fair_high = round(fwd_eps * 22.0, 1)
-
-            if peg is not None and float(peg) > 0:
-                peg_val = round(float(peg), 2)
-            else:
-                earnings_growth = info.get("earningsGrowth")
-                if earnings_growth and float(earnings_growth) > 0.05:
-                    peg_val = round(fwd_pe / (float(earnings_growth) * 100.0), 2)
-                else:
-                    peg_val = round(fwd_pe / 20.0, 2)
-
-            is_value_qualified = (fwd_pe <= 28.0 and peg_val <= 1.25)
-
-            if fwd_pe <= 20.0 and peg_val <= 1.0:
-                grade = "S (基本面+技術雙優)"
-                status = f"合理價值黃金區 (PE {fwd_pe}x / PEG {peg_val})，具獲利成長安全邊際"
-            elif is_value_qualified:
-                grade = "A (穩健成長)"
-                status = f"合理成長區間 (PE {fwd_pe}x / PEG {peg_val})，符合低估值提前佈局標準"
-            else:
-                grade = "C (高估值過熱)"
-                status = f"動態 PE 偏高 ({fwd_pe}x / PEG {peg_val})，不符合低估值安全邊際"
-
-            return {
-                "isQualified": is_value_qualified,
-                "forwardEps": fwd_eps,
-                "forwardPe": fwd_pe,
-                "pegRatio": peg_val,
-                "fairValueZone": f"{fair_low} ～ {fair_high} 元 (15~22x PE)",
-                "valuationStatus": status,
-                "valuationGrade": grade
-            }
-    except Exception:
-        pass
-
-    return {
-        "isQualified": False,
-        "forwardEps": None,
-        "forwardPe": None,
-        "pegRatio": None,
-        "fairValueZone": "無預估 EPS 數據",
-        "valuationStatus": "缺乏明確預估 EPS 數據，不符合基本面價值模型",
-        "valuationGrade": "B (無EPS估值)"
-    }
-
-
-def evaluate_bear_market_rs_candidate(symbol, name, sector, twse_quotes, target_date_str):
-    """
-    【策略二：熊市逆勢領頭羊 (基本面 EPS 價值 + 抗跌突破)】
-    與「經典台股突破 (≥8.5% 斐波回踩)」完全獨立、互不重疊：
-    1. 僅限純上市股票 (.TW)，排除上櫃與興櫃
-    2. 漲幅區間限制在 3.0% ～ 8.4%（專抓「低調穩健抗跌發動」，不追已漲停過熱股，避免與經典突破重疊）
-    3. 強制要求具備正向預估 EPS，且動態 PE <= 28倍、PEG <= 1.25（嚴格基本面篩選）
-    4. 股價穩站 20MA 与 60MA 之上並突破 20 日箱型高點
-    """
-    if not symbol.endswith(".TW"):
-        return None
-    clean_code = symbol.replace(".TW", "")
-
-    official = twse_quotes.get(clean_code)
-    if not official or official.get("date") != target_date_str:
-        return None
-
-    close = official["close"]
-    gain_pct = official["pct"]
-    vol_lots = official["vol_lots"]
-    official_name = official["name"] or name
-
-    # 策略區隔條件：漲幅 3.0% ~ 8.4%（不追漲停板，專抓穩健抗跌提前發動股）
-    if vol_lots < 1500 or not (3.0 <= gain_pct < MIN_GAIN_PCT):
-        return None
-
-    try:
-        ticker = yf.Ticker(symbol)
-        # 優先檢驗財報 EPS 基本面門檻（無預估 EPS 或 PE > 28x 直接淘汰）
-        val_info = calculate_fundamental_valuation(ticker, close)
-        if not val_info.get("isQualified"):
+        if not forward_eps or forward_eps <= 0:
             return None
 
-        df = ticker.history(period="3mo")
-        if df.empty or len(df) < 25:
-            return None
+        pe_ratio = round(current_price / forward_eps, 1)
+        fair_low = round(forward_eps * 15.0, 1)
+        fair_high = round(forward_eps * 22.0, 1)
 
-        df_hist = df[df.index.strftime("%Y-%m-%d") < target_date_str]
-        if len(df_hist) < 20:
-            df_hist = df.iloc[:-1]
+        growth_pct = round(earnings_growth * 100, 1) if earnings_growth and earnings_growth > 0 else 18.0
+        peg_ratio = round(pe_ratio / growth_pct, 2) if growth_pct > 0 else 9.99
 
-        hist_closes = list(df_hist['Close'].tail(59)) + [close]
-        ma20 = sum(hist_closes[-20:]) / 20.0
-        ma60 = sum(hist_closes) / len(hist_closes)
-        vma5_lots = float(df_hist['Volume'].tail(5).mean()) / 1000.0
-
-        if close < ma20 or close < ma60:
-            return None
-
-        vol_ratio = vol_lots / vma5_lots if vma5_lots > 0 else 1.0
-        if vol_ratio < 1.2:
-            return None
-
-        box_window = df_hist.tail(20)
-        box_high = float(box_window['High'].max())
-        box_low = float(box_window['Low'].min())
-        if close <= box_high:
-            return None
-
-        neckline = round(box_high, 1)
-        entry_min = round(neckline * 0.99, 1)
-        entry_max = round(neckline * 1.025, 1)
-        entry_price = round(neckline * 1.005, 1)
-        stop_loss = round(neckline * 0.96, 1)
-        target_price = round(val_info["forwardEps"] * 22.0, 1) if val_info.get("forwardEps") else round(neckline * 1.15, 1)
-
-        val_bonus = 4 if "S" in val_info["valuationGrade"] else 2
-        sign = "+" if gain_pct >= 0 else ""
+        if pe_ratio <= 22.0 and peg_ratio <= 1.0:
+            grade = "S (低估高成長)"
+            verdict = f"動態 PE {pe_ratio}x 處於合理價值區，PEG {peg_ratio} 具安全邊際"
+        elif pe_ratio <= 28.0 and peg_ratio <= 1.35:
+            grade = "A (合理成長區)"
+            verdict = f"動態 PE {pe_ratio}x 尚在成長軌道，可沿頸線回踩佈局"
+        else:
+            grade = "C (高估值過熱)"
+            verdict = f"動態 PE 偏高 ({pe_ratio}x / PEG {peg_ratio})，不符合低估值安全邊際"
 
         return {
-            "symbol": symbol,
-            "code": clean_code,
-            "name": official_name,
-            "marketBoard": "上市 (TWSE)",
-            "sector": sector,
-            "close": close,
-            "change": f"{sign}{gain_pct:.2f}%",
-            "volume": f"{vol_lots:,} 張",
-            "volRatio": f"{vol_ratio:.2f} 倍 (證交所 {target_date_str} 實盤核實)",
-            "maStatus": f"上市價值領頭羊 ‧ 站穩 20MA ({ma20:.1f}) 與 60MA ({ma60:.1f})",
-            "boxDays": "20 日箱型低調突破 (模式 B + EPS 價值雙驗證)",
-            "boxRange": f"{box_low:.1f} ～ {neckline}",
-            "breakoutPrice": f"{neckline}",
-            "breakoutReason": f"【財報估值+抗跌雙驗證】PE 僅 {val_info['forwardPe']}x (PEG {val_info['pegRatio']})，不追漲停板，穩健帶量突破 {neckline} 元頸線！",
-            "leadTime": "具備實質獲利保護與低本益比安全邊際，大盤止跌即展開價值重估行情",
-            "strategy": "模式 B：EPS合理價值區 + 回踩頸線布局",
-            "entryZone": f"{entry_min} ～ {entry_max} 元",
-            "entryPrice": f"{entry_price} 元",
-            "stopLossPrice": f"{stop_loss} 元 (跌破頸線防線)",
-            "stopLossNum": stop_loss,
-            "targetPrice": f"{target_price} 元 (22x PE 目標)",
-            "valuation": val_info,
-            "noBuyCondition": f"若跌回 {stop_loss} 頸線下方則結構轉弱停損；{val_info['valuationStatus']}",
-            "score": round(90 + min(gain_pct, 5.0) + val_bonus, 1)
+            "forwardEps": round(forward_eps, 2),
+            "peRatio": pe_ratio,
+            "pegRatio": peg_ratio,
+            "fairValueRange": f"{fair_low} ~ {fair_high} 元 (15~22x PE)",
+            "grade": grade,
+            "verdict": verdict
         }
-    except Exception as e:
-        print(f"熊市抗跌評估異常 {symbol}: {e}")
+    except Exception:
         return None
 
 
-def evaluate_stock_candidate(symbol, name, sector, twse_quotes=None, target_date_str=None, is_us=False):
+def evaluate_tw_momentum(stock_info, trade_date):
     """
-    【策略一：經典多頭動能突破模型 (日漲幅 >= 8.5% + 斐波那契 38.2% 回踩)】
-    純技術面強勢爆發動能策略，與「逆勢領頭羊」完全區隔
+    🇹🇼 台股經典突破策略 (純技術面：日漲幅 >= 8.5%、放量 >= 1.8倍、均線多頭、斐波38.2%回踩 + 停利測幅)
+    ※ 嚴格不套用 EPS 估值模型
     """
-    clean_code = symbol.replace(".TW", "").replace(".TWO", "")
-    official = twse_quotes.get(clean_code) if (not is_us and twse_quotes) else None
-
-    if not is_us and (not official or official.get("date") != target_date_str):
-        return None
-
+    code = stock_info["code"]
+    ticker_str = f"{code}.TW"
     try:
-        ticker = yf.Ticker(symbol)
-        df = ticker.history(period="3mo")
-        if df.empty or len(df) < 25:
+        df = yf.Ticker(ticker_str).history(period="3mo")
+        if df is None or len(df) < 22:
             return None
 
-        if official:
-            close = official["close"]
-            gain_pct = official["pct"]
-            vol_str = f"{official['vol_lots']:,} 張"
-            vol_lots = official["vol_lots"]
-            official_name = official["name"] or name
-            df_hist = df[df.index.strftime("%Y-%m-%d") < target_date_str]
-            if len(df_hist) < 20:
-                df_hist = df.iloc[:-1]
-        else:
-            today = df.iloc[-1]
-            yesterday = df.iloc[-2]
-            close = round(float(today['Close']), 2)
-            prev_close = float(yesterday['Close'])
-            gain_pct = ((close - prev_close) / prev_close) * 100.0
-            vol_lots = int(today['Volume'])
-            vol_str = f"{vol_lots:,}"
-            official_name = name
-            df_hist = df.iloc[:-1]
+        # 排除當日未完全同步K線，取前20日基準
+        hist = df[df.index.strftime("%Y-%m-%d") < trade_date]
+        if len(hist) < 20:
+            hist = df.iloc[:-1]
 
-        min_gain = 4.5 if is_us else MIN_GAIN_PCT
-        if gain_pct < min_gain:
+        close_p = stock_info["close"]
+        vol_lots = stock_info["volumeLots"]
+        avg_vol_5 = (hist["Volume"].tail(5).mean()) / 1000.0
+        if avg_vol_5 <= 0:
+            return None
+        vol_ratio = round(vol_lots / avg_vol_5, 2)
+        if vol_ratio < MIN_VOL_RATIO:
             return None
 
-        hist_closes = list(df_hist['Close'].tail(25)) + [close]
-        ma5 = sum(hist_closes[-5:]) / 5.0
-        ma10 = sum(hist_closes[-10:]) / 10.0
-        ma20 = sum(hist_closes[-20:]) / 20.0
-        ma20_prev = sum(hist_closes[-21:-1]) / 20.0
+        ma5 = hist["Close"].tail(5).mean()
+        ma10 = hist["Close"].tail(10).mean()
+        ma20 = hist["Close"].tail(20).mean()
+        ma20_prev = hist["Close"].iloc[-21:-1].mean()
 
-        if not ((ma5 > ma10 > ma20) and (ma20 >= ma20_prev)):
+        if not (close_p > ma5 and ma5 > ma10 and ma10 > ma20 and ma20 >= ma20_prev):
             return None
 
-        vma5_base = (float(df_hist['Volume'].tail(5).mean()) / 1000.0) if not is_us else float(df_hist['Volume'].tail(5).mean())
-        vol_ratio = vol_lots / vma5_base if vma5_base > 0 else 1.0
-        min_vol = 1.5 if is_us else MIN_VOL_RATIO
-        if vol_ratio < min_vol:
+        box_high = round(float(hist["High"].tail(20).max()), 2)
+        box_low = round(float(hist["Low"].tail(20).min()), 2)
+        if close_p <= box_high:
             return None
 
-        box_window = df_hist.tail(20)
-        box_high = float(box_window['High'].max())
-        box_low = float(box_window['Low'].min())
-        if close <= box_high:
-            return None
+        # 斐波那契 38.2% 回踩進場區與停損、停利計算
+        swing_range = max(close_p - box_low, close_p * 0.08)
+        fib_382 = round(close_p - swing_range * 0.382, 1)
+        fib_618 = round(close_p - swing_range * 0.618, 1)
+        entry_low = round(fib_382 * 0.99, 1)
+        entry_high = round(fib_382 * 1.02, 1)
 
-        val_info = calculate_fundamental_valuation(ticker, close)
-
-        wave_low = float(df_hist['Low'].tail(30).min())
-        wave_diff = close - wave_low
-        fib236 = round(close - (wave_diff * 0.236), 1)
-        fib382 = round(close - (wave_diff * 0.382), 1)
-        fib618 = round(close - (wave_diff * 0.618), 1)
-
-        entry_min = fib382
-        entry_max = fib236
-        entry_price = round(fib382 * 1.01, 1)
-        stop_loss = round(fib618 * 0.98, 1)
+        tp1 = round(close_p + swing_range * 0.382, 1)
+        tp2 = round(box_high + (box_high - box_low), 1)
 
         return {
-            "symbol": symbol,
-            "code": clean_code,
-            "name": official_name,
-            "sector": sector,
-            "close": close,
-            "change": f"+{gain_pct:.2f}%",
-            "volume": vol_str,
-            "volRatio": f"{vol_ratio:.2f} 倍 (動能放量突破)",
-            "maStatus": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
-            "boxDays": "20 交易日箱型動能突破",
-            "boxRange": f"{box_low:.1f} ～ {box_high:.1f}",
-            "breakoutPrice": f"{box_high:.1f}",
-            "breakoutReason": f"【動能突破策略】單日強漲 +{gain_pct:.2f}% 並放量 {vol_ratio:.2f} 倍衝破箱型上緣 ({box_high:.1f})，靜待斐波那契 38.2% 回踩。",
-            "strategy": "等斐波那契 38.2% 回踩",
-            "entryZone": f"{entry_min} ～ {entry_max}",
-            "entryPrice": f"{entry_price}",
-            "stopLossPrice": f"{stop_loss}",
-            "stopLossNum": stop_loss,
-            "valuation": val_info,
-            "noBuyCondition": f"剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% ({stop_loss}) 結構失效嚴禁抄底",
-            "score": round(90 + min(gain_pct, 10.0), 1)
+            "code": code,
+            "name": stock_info["name"],
+            "market": "上市 (TWSE)",
+            "close": close_p,
+            "changePct": stock_info["changePct"],
+            "volumeLots": vol_lots,
+            "volRatio": vol_ratio,
+            "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+            "breakoutDetail": f"20 交易日箱型動能突破 (平台 {box_low} ~ {box_high})",
+            "entryZone": f"{entry_low} ~ {entry_high} (核心 {fib_382})",
+            "entryLow": entry_low,
+            "entryHigh": entry_high,
+            "stopLoss": fib_618,
+            "targetPrice": f"第一停利 {tp1} 元 / 第二停利 {tp2} 元 (或跌破 5MA 移動停利)",
+            "score": min(100, int(85 + vol_ratio * 3)),
+            "forbidReason": f"剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% ({fib_618}) 結構失效嚴禁抄底"
         }
-    except Exception as e:
-        print(f"個股分析失敗 {symbol}: {e}")
+    except Exception:
         return None
 
 
-def run_pool_screener(pool, twse_quotes=None, target_date_str=None, is_us=False, is_rs=False):
-    """通用股票池掃描排序"""
-    candidates = []
-    for sym, name, sec in pool:
-        if is_rs:
-            res = evaluate_bear_market_rs_candidate(sym, name, sec, twse_quotes, target_date_str)
-        else:
-            res = evaluate_stock_candidate(sym, name, sec, twse_quotes=twse_quotes, target_date_str=target_date_str, is_us=is_us)
-        if res:
-            candidates.append(res)
-    candidates.sort(key=lambda x: x["score"], reverse=True)
-    for idx, c in enumerate(candidates):
-        c["rank"] = idx + 1
-    return candidates[:5]
-
-
-def trim_history(market_dict, max_days=MAX_HISTORY_DAYS):
-    """嚴格保留最近 N 個交易日數據"""
-    sorted_dates = sorted(market_dict.keys(), reverse=True)
-    for old_date in sorted_dates[max_days:]:
-        del market_dict[old_date]
-
-
-def build_split_tw_pools(twse_quotes):
+def evaluate_rs_potential(stock_info, trade_date):
     """
-    分別建構兩套互不重疊的純上市動態掃描池：
-    1. momentum_pool (經典台股突破)：日漲幅 >= 8.5%、成交量 >= 1,500 張
-    2. value_rs_pool (逆勢領頭羊)：日漲幅 3.0% ~ 8.4%、成交量 >= 1,500 張
+    🔥 潛力股策略 (100% 純上市 TWSE × 財報 EPS / PE Band / PEG 雙重驗證 × 提前佈局)
     """
-    momentum_pool = []
-    value_rs_pool = []
+    code = stock_info["code"]
+    ticker_str = f"{code}.TW"
+    try:
+        close_p = stock_info["close"]
+        # 先做財報 EPS 基本面過濾 (台股/美股不跑此項，僅潛力股跑)
+        val = calculate_fundamental_valuation(ticker_str, close_p)
+        if not val or val["peRatio"] > 28.0 or val["pegRatio"] > 1.35:
+            return None
 
-    strong_momentum = sorted(
-        [q for q in twse_quotes.values() if q["vol_lots"] >= 1500 and q["pct"] >= MIN_GAIN_PCT],
-        key=lambda x: x["pct"],
-        reverse=True
-    )[:30]
+        df = yf.Ticker(ticker_str).history(period="3mo")
+        if df is None or len(df) < 22:
+            return None
 
-    steady_rs = sorted(
-        [q for q in twse_quotes.values() if q["vol_lots"] >= 1500 and (3.0 <= q["pct"] < MIN_GAIN_PCT)],
-        key=lambda x: x["pct"],
-        reverse=True
-    )[:40]
+        hist = df[df.index.strftime("%Y-%m-%d") < trade_date]
+        if len(hist) < 20:
+            hist = df.iloc[:-1]
 
-    for q in strong_momentum:
-        momentum_pool.append((f"{q['code']}.TW", q["name"], "上市 (TWSE) ‧ 強勢動能突破股"))
+        vol_lots = stock_info["volumeLots"]
+        avg_vol_5 = (hist["Volume"].tail(5).mean()) / 1000.0
+        if avg_vol_5 <= 0:
+            return None
+        vol_ratio = round(vol_lots / avg_vol_5, 2)
+        if vol_ratio < 1.3:
+            return None
 
-    for q in steady_rs:
-        value_rs_pool.append((f"{q['code']}.TW", q["name"], "上市 (TWSE) ‧ 穩健抗跌價值股"))
+        ma20 = hist["Close"].tail(20).mean()
+        ma60 = hist["Close"].tail(60).mean() if len(hist) >= 60 else ma20
+        if not (close_p > ma20 and close_p >= ma60):
+            return None
 
-    return momentum_pool, value_rs_pool
+        box_high = round(float(hist["High"].tail(20).max()), 2)
+        box_low = round(float(hist["Low"].tail(20).min()), 2)
+        if close_p < box_high * 0.99:
+            return None
+
+        entry_low = round(box_high * 0.985, 1)
+        entry_high = round(box_high * 1.015, 1)
+        stop_loss = round(box_high * 0.95, 1)
+        tp1 = round(val["forwardEps"] * 22.0, 1)
+        tp2 = round(max(tp1 * 1.12, box_high + (box_high - box_low)), 1)
+
+        return {
+            "code": code,
+            "name": stock_info["name"],
+            "market": "上市 (TWSE)",
+            "close": close_p,
+            "changePct": stock_info["changePct"],
+            "volumeLots": vol_lots,
+            "volRatio": vol_ratio,
+            "valuation": val,
+            "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+            "breakoutDetail": f"提前突破 20 日頸線壓力 {box_high} 元 (量增 {vol_ratio} 倍)",
+            "entryZone": f"{entry_low} ~ {entry_high} (頸線 {box_high})",
+            "entryLow": entry_low,
+            "entryHigh": entry_high,
+            "stopLoss": stop_loss,
+            "targetPrice": f"合理估值目標 {tp1} 元 / 波段延伸 {tp2} 元",
+            "score": 95 if val["grade"].startswith("S") else 88,
+            "forbidReason": f"若跌破突破頸線下緣 {stop_loss} 元代表假突破，嚴格停損離場"
+        }
+    except Exception:
+        return None
+
+
+def fetch_us_market_data():
+    """
+    🇺🇸 美股經典動能突破 (純技術面：日漲幅 >= 8.5%、放量 >= 1.8倍、均線多頭，不套用 EPS 模型)
+    """
+    try:
+        spy = yf.Ticker("SPY").history(period="5d")
+        if spy is None or len(spy) < 2:
+            return None
+        last_dt = spy.index[-1].strftime("%Y-%m-%d")
+        spy_close = round(float(spy["Close"].iloc[-1]), 2)
+        spy_prev = round(float(spy["Close"].iloc[-2]), 2)
+        spy_diff = round(spy_close - spy_prev, 2)
+        spy_pct = round((spy_diff / spy_prev) * 100, 2)
+
+        watchlist = ["NVDA", "PLTR", "APP", "SMCI", "CRWD", "ARM", "AVGO", "TSLA", "COIN", "MSTR", "META", "NFLX", "AMD", "NET", "SNOW", "SHOP", "UBER", "HOOD"]
+        candidates = []
+        for sym in watchlist:
+            try:
+                df = yf.Ticker(sym).history(period="3mo")
+                if df is None or len(df) < 22:
+                    continue
+                close_p = round(float(df["Close"].iloc[-1]), 2)
+                prev_p = round(float(df["Close"].iloc[-2]), 2)
+                pct = round(((close_p - prev_p) / prev_p) * 100, 2)
+                if pct < MIN_GAIN_PCT:
+                    continue
+
+                hist = df.iloc[:-1]
+                vol_today = float(df["Volume"].iloc[-1])
+                avg_vol_5 = float(hist["Volume"].tail(5).mean())
+                if avg_vol_5 <= 0 or (vol_today / avg_vol_5) < MIN_VOL_RATIO:
+                    continue
+
+                ma5 = hist["Close"].tail(5).mean()
+                ma10 = hist["Close"].tail(10).mean()
+                ma20 = hist["Close"].tail(20).mean()
+                if not (close_p > ma5 > ma10 > ma20):
+                    continue
+
+                box_high = round(float(hist["High"].tail(20).max()), 2)
+                box_low = round(float(hist["Low"].tail(20).min()), 2)
+                if close_p <= box_high:
+                    continue
+
+                swing = close_p - box_low
+                fib382 = round(close_p - swing * 0.382, 2)
+                fib618 = round(close_p - swing * 0.618, 2)
+                tp1 = round(close_p + swing * 0.382, 2)
+                tp2 = round(box_high + (box_high - box_low), 2)
+
+                candidates.append({
+                    "code": sym,
+                    "name": sym,
+                    "market": "美股 (US)",
+                    "close": close_p,
+                    "changePct": pct,
+                    "volRatio": round(vol_today / avg_vol_5, 2),
+                    "maStructure": "5MA > 10MA > 20MA 強勢多頭排列",
+                    "breakoutDetail": f"突破 20 日箱型平台 ({box_low} ~ {box_high})",
+                    "entryZone": f"{round(fib382*0.99, 2)} ~ {round(fib382*1.02, 2)} (核心 {fib382})",
+                    "entryLow": round(fib382 * 0.99, 2),
+                    "entryHigh": round(fib382 * 1.02, 2),
+                    "stopLoss": fib618,
+                    "targetPrice": f"TP1: ${tp1} / TP2: ${tp2}",
+                    "score": 92,
+                    "forbidReason": f"跌破斐波 61.8% (${fib618}) 結構失效嚴禁抄底"
+                })
+            except Exception:
+                continue
+
+        return {
+            "date": last_dt,
+            "indexName": "S&P 500 (SPY)",
+            "indexClose": spy_close,
+            "indexChange": spy_diff,
+            "indexPct": spy_pct,
+            "statusText": f"{'+' if spy_pct >= 0 else ''}{spy_pct}%",
+            "volumeText": "美股盤後結算",
+            "hotSector": "美股動能突破掃描",
+            "candidates": candidates
+        }
+    except Exception as e:
+        print(f"[Warn] 美股資料抓取異常: {e}")
+        return None
+
+
+def upsert_history(history_list, new_record):
+    if not new_record:
+        return history_list
+    filtered = [item for item in history_list if item.get("date") != new_record["date"]]
+    filtered.insert(0, new_record)
+    return filtered[:MAX_HISTORY_DAYS]
 
 
 def main():
-    try:
-        print("啟動量化篩選機器人 (雙策略物理隔離 + MI_INDEX 即時日期探測版)...")
+    print("=== 啟動盤後量化選股與潛力股 EPS 雙引擎 ===")
+    db = load_existing_data()
 
-        # 直接探測 MI_INDEX 取得最新已結算交易日與全市場報價
-        tw_active_date, twse_quotes, tw_summary = fetch_twse_official_daily_quotes_with_fallback()
-        us_active_date = get_us_latest_trading_date()
+    # 1. 抓取台股官方盤後總表
+    twse_data = fetch_twse_daily_all()
+    if twse_data:
+        t_date = twse_data["date"]
+        stocks = twse_data["stocks"]
 
-        history_data = {"TW": {}, "US": {}, "RS": {}}
-        if os.path.exists("data.json"):
-            try:
-                with open("data.json", "r", encoding="utf-8") as f:
-                    history_data = json.load(f)
-            except Exception as e:
-                print(f"讀取既有 data.json 失敗，將重新建立: {e}")
+        # 篩選 1：台股經典突破 (漲幅 >= 8.5%, 成交量 >= 1500 張, 純技術面)
+        tw_pool = [s for s in stocks.values() if s["changePct"] >= MIN_GAIN_PCT and s["volumeLots"] >= 1500]
+        tw_pool.sort(key=lambda x: x["volumeLots"], reverse=True)
+        tw_candidates = []
+        for s in tw_pool[:35]:
+            res = evaluate_tw_momentum(s, t_date)
+            if res:
+                tw_candidates.append(res)
+            if len(tw_candidates) >= 5:
+                break
 
-        for k in ["TW", "US", "RS"]:
-            if k not in history_data or not isinstance(history_data[k], dict):
-                history_data[k] = {}
+        tw_record = {
+            "date": t_date,
+            "indexName": "臺灣加權指數",
+            "indexClose": twse_data["indexClose"],
+            "indexChange": twse_data["indexChange"],
+            "indexPct": twse_data["indexPct"],
+            "statusText": f"{'+' if twse_data['indexPct'] >= 0 else ''}{twse_data['indexPct']}%",
+            "volumeText": "證交所盤後結算",
+            "hotSector": "強勢動能突破掃描",
+            "candidates": tw_candidates
+        }
+        db["TW"] = upsert_history(db["TW"], tw_record)
 
-        us_pool = [
-            ("CRDO", "Credo Technology", "高速傳輸/AEC主動電纜"),
-            ("NVDA", "NVIDIA", "AI GPU 算力龍頭"),
-            ("AVGO", "Broadcom", "AI 客製化晶片/網通"),
-            ("MRVL", "Marvell", "光互連與資料中心晶片"),
-            ("ALAB", "Astera Labs", "AI 連接晶片"),
-            ("TSM", "TSMC ADR", "晶圓代工"),
-            ("PLTR", "Palantir", "AI 企業軟體平台")
-        ]
+        # 篩選 2：潛力股 (漲幅 3.0% ~ 8.4% 排除已漲停過熱股, 純上市 + 財報 EPS / PE / PEG 雙重驗證)
+        rs_pool = [s for s in stocks.values() if 3.0 <= s["changePct"] < MIN_GAIN_PCT and s["volumeLots"] >= 1200]
+        rs_pool.sort(key=lambda x: (x["changePct"] * (x["volumeLots"] ** 0.3)), reverse=True)
+        rs_candidates = []
+        for s in rs_pool[:40]:
+            res = evaluate_rs_potential(s, t_date)
+            if res:
+                rs_candidates.append(res)
+            if len(rs_candidates) >= 5:
+                break
 
-        if len(twse_quotes) > 500:
-            momentum_pool, value_rs_pool = build_split_tw_pools(twse_quotes)
-            print(f"[{tw_active_date}] 動能突破觀察池: {len(momentum_pool)} 檔 | 逆勢價值領頭羊觀察池: {len(value_rs_pool)} 檔")
+        rs_record = {
+            "date": t_date,
+            "indexName": "臺灣加權指數 (純上市潛力股)",
+            "indexClose": twse_data["indexClose"],
+            "indexChange": twse_data["indexChange"],
+            "indexPct": twse_data["indexPct"],
+            "statusText": f"篩出 {len(rs_candidates)} 檔低估值潛力股",
+            "volumeText": "100% 純上市 (TWSE)",
+            "hotSector": "財報EPS × 抗跌頸線突破",
+            "candidates": rs_candidates
+        }
+        db["RS"] = upsert_history(db["RS"], rs_record)
 
-            tw_wd = ["一", "二", "三", "四", "五", "六", "日"][datetime.date.fromisoformat(tw_active_date).weekday()]
+    # 2. 抓取美股盤後數據 (純技術突破)
+    us_record = fetch_us_market_data()
+    if us_record:
+        db["US"] = upsert_history(db["US"], us_record)
 
-            # 1. 經典台股突破 (日漲幅 >= 8.5% + 斐波回踩)
-            try:
-                tw_candidates = run_pool_screener(momentum_pool, twse_quotes=twse_quotes, target_date_str=tw_active_date, is_us=False, is_rs=False)
-                history_data["TW"][tw_active_date] = {
-                    "date": tw_active_date,
-                    "dayOfWeek": tw_wd,
-                    "taiexClose": tw_summary["close"],
-                    "taiexChange": tw_summary["change"],
-                    "taiexPercent": tw_summary["percent"],
-                    "taiexVolume": tw_summary["volume"],
-                    "marketNature": f"【策略一：動能爆發 + 斐波那契 38.2% 回踩】證交所 {tw_active_date} 官方結算（漲幅 ≥ 8.5% 且放量 ≥ 1.8 倍）",
-                    "sectors": [{"name": "強勢動能突破掃描", "grade": "S級", "note": f"已核對 {tw_active_date} 官方收盤價"}],
-                    "candidates": tw_candidates
-                }
-                trim_history(history_data["TW"], MAX_HISTORY_DAYS)
-            except Exception as e:
-                print(f"TW 篩選異常: {e}")
-
-            # 2. 逆勢領頭羊 (日漲幅 3.0~8.4% + 財報 PE<=28 / PEG<=1.25 雙重驗證)
-            try:
-                rs_candidates = run_pool_screener(value_rs_pool, twse_quotes=twse_quotes, target_date_str=tw_active_date, is_us=False, is_rs=True)
-                history_data["RS"][tw_active_date] = {
-                    "date": tw_active_date,
-                    "dayOfWeek": tw_wd,
-                    "taiexClose": tw_summary["close"],
-                    "taiexChange": tw_summary["change"],
-                    "taiexPercent": f"證交所 {tw_active_date} 實盤核實",
-                    "taiexVolume": tw_summary["volume"],
-                    "marketNature": "【策略二：純上市價值領頭羊】排除漲停過熱股，專挑漲幅 3~8.4% 且動態 PE ≤ 28x、PEG ≤ 1.25 之低估值基本面優選股",
-                    "sectors": [
-                        {"name": "純上市低估值領頭羊 (排除上櫃興櫃)", "grade": "S級催化", "note": f"證交所 {tw_active_date} MI_INDEX 核實"},
-                        {"name": "財報 EPS 嚴格過濾 (PE ≤ 28x)", "grade": "A級催化", "note": "杜絕高本益比純題材炒作"}
-                    ],
-                    "candidates": rs_candidates
-                }
-                trim_history(history_data["RS"], MAX_HISTORY_DAYS)
-            except Exception as e:
-                print(f"RS 篩選異常: {e}")
-        else:
-            print(f"警告：無法取得證交所盤後報價，保留既有資料。")
-
-        # 3. 美股篩選
-        try:
-            us_summary = fetch_us_market_summary()
-            us_candidates = run_pool_screener(us_pool, twse_quotes=None, target_date_str=us_active_date, is_us=True, is_rs=False)
-            us_wd = ["一", "二", "三", "四", "五", "六", "日"][datetime.date.fromisoformat(us_active_date).weekday()]
-            history_data["US"][us_active_date] = {
-                "date": us_active_date,
-                "dayOfWeek": us_wd,
-                "taiexClose": us_summary["close"],
-                "taiexChange": us_summary["change"],
-                "taiexPercent": us_summary["percent"],
-                "taiexVolume": us_summary["volume"],
-                "marketNature": "美股科技與半導體量化突破篩選（含 Forward PE / PEG 雙重驗證）",
-                "sectors": [{"name": "美股 AI 與高速傳輸", "grade": "觀察級", "note": "監控費半與那斯達克動向"}],
-                "candidates": us_candidates
-            }
-            trim_history(history_data["US"], MAX_HISTORY_DAYS)
-        except Exception as e:
-            print(f"US 篩選異常: {e}")
-
-        with open("data.json", "w", encoding="utf-8") as f:
-            json.dump(history_data, f, ensure_ascii=False, indent=2)
-
-        print("執行順利完成！已安全寫入 data.json (Exit Code 0)")
-    except Exception as fatal_err:
-        print(f"全域安全防護捕獲異常: {fatal_err}")
-        if not os.path.exists("data.json"):
-            with open("data.json", "w", encoding="utf-8") as f:
-                json.dump({"TW": {}, "US": {}, "RS": {}}, f, ensure_ascii=False, indent=2)
+    db["lastUpdated"] = datetime.now(TW_TZ).strftime("%Y-%m-%d %H:%M:%S CST")
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(db, f, ensure_ascii=False, indent=2)
+    print(f"=== 更新完成 ({db['lastUpdated']}) ===")
 
 
 if __name__ == "__main__":
