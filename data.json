@@ -1,6 +1,16 @@
 {
   "TW": [
     {
+      "date": "2026-12-02",
+      "indexName": "臺灣加權指數",
+      "indexClose": 41252.01,
+      "indexChange": -288.03,
+      "indexPct": -0.69,
+      "statusText": "-0.69%",
+      "volumeText": "證交所盤後結算",
+      "candidates": []
+    },
+    {
       "date": "2026-12-01",
       "indexName": "臺灣加權指數",
       "indexClose": 41540.04,
@@ -37,16 +47,6 @@
       "indexChange": 956.38,
       "indexPct": 2.5,
       "statusText": "+2.5%",
-      "volumeText": "證交所盤後結算",
-      "candidates": []
-    },
-    {
-      "date": "2026-11-25",
-      "indexName": "臺灣加權指數",
-      "indexClose": 38195.43,
-      "indexChange": -1926.92,
-      "indexPct": -4.8,
-      "statusText": "-4.8%",
       "volumeText": "證交所盤後結算",
       "candidates": []
     }
@@ -104,6 +104,43 @@
     }
   ],
   "RS": [
+    {
+      "date": "2026-12-02",
+      "indexName": "臺灣加權指數 (純上市潛力股)",
+      "indexClose": 41252.01,
+      "indexChange": -288.03,
+      "indexPct": -0.69,
+      "statusText": "篩出 1 檔低估值潛力股",
+      "volumeText": "100% 純上市 (TWSE)",
+      "candidates": [
+        {
+          "code": "1808",
+          "name": "潤隆",
+          "market": "上市 (TWSE)",
+          "close": 43.55,
+          "changePct": 4.06,
+          "volumeLots": 5342,
+          "volRatio": 1.94,
+          "valuation": {
+            "forwardEps": 2.13,
+            "peRatio": 20.4,
+            "pegRatio": 1.13,
+            "fairValueRange": "31.9 ~ 46.9 元 (15~22x PE)",
+            "grade": "A (合理成長區)",
+            "verdict": "動態 PE 20.4x 尚在成長軌道，可沿頸線回踩佈局"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 41.85 元 (量增 1.94 倍)",
+          "entryZone": "41.2 ~ 42.5 (頸線 41.85)",
+          "entryLow": 41.2,
+          "entryHigh": 42.5,
+          "stopLoss": 39.8,
+          "targetPrice": "合理估值目標 46.9 元 / 波段延伸 52.5 元",
+          "score": 88,
+          "forbidReason": "若跌破突破頸線下緣 39.8 元代表假突破，嚴格停損離場"
+        }
+      ]
+    },
     {
       "date": "2026-12-01",
       "indexName": "臺灣加權指數 (純上市潛力股)",
@@ -222,17 +259,7 @@
       "statusText": "篩出 0 檔低估值潛力股",
       "volumeText": "100% 純上市 (TWSE)",
       "candidates": []
-    },
-    {
-      "date": "2026-11-25",
-      "indexName": "臺灣加權指數 (純上市潛力股)",
-      "indexClose": 38195.43,
-      "indexChange": -1926.92,
-      "indexPct": -4.8,
-      "statusText": "篩出 0 檔低估值潛力股",
-      "volumeText": "100% 純上市 (TWSE)",
-      "candidates": []
     }
   ],
-  "lastUpdated": "2026-12-02 13:34:30 CST"
+  "lastUpdated": "2026-12-02 15:52:17 CST"
 }
