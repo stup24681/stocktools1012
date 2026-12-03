@@ -1,6 +1,16 @@
 {
   "TW": [
     {
+      "date": "2026-12-03",
+      "indexName": "臺灣加權指數",
+      "indexClose": 42043.09,
+      "indexChange": 791.08,
+      "indexPct": 1.92,
+      "statusText": "+1.92%",
+      "volumeText": "證交所盤後結算",
+      "candidates": []
+    },
+    {
       "date": "2026-12-02",
       "indexName": "臺灣加權指數",
       "indexClose": 41252.01,
@@ -39,19 +49,19 @@
       "statusText": "+0.4%",
       "volumeText": "證交所盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-11-26",
-      "indexName": "臺灣加權指數",
-      "indexClose": 39151.81,
-      "indexChange": 956.38,
-      "indexPct": 2.5,
-      "statusText": "+2.5%",
-      "volumeText": "證交所盤後結算",
-      "candidates": []
     }
   ],
   "US": [
+    {
+      "date": "2026-12-02",
+      "indexName": "S&P 500 (SPY)",
+      "indexClose": 738.86,
+      "indexChange": -0.19,
+      "indexPct": -0.03,
+      "statusText": "-0.03%",
+      "volumeText": "美股盤後結算",
+      "candidates": []
+    },
     {
       "date": "2026-12-01",
       "indexName": "S&P 500 (SPY)",
@@ -91,19 +101,46 @@
       "statusText": "-0.29%",
       "volumeText": "美股盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-11-24",
-      "indexName": "S&P 500 (SPY)",
-      "indexClose": 718.78,
-      "indexChange": -3.51,
-      "indexPct": -0.49,
-      "statusText": "-0.49%",
-      "volumeText": "美股盤後結算",
-      "candidates": []
     }
   ],
   "RS": [
+    {
+      "date": "2026-12-03",
+      "indexName": "臺灣加權指數 (純上市潛力股)",
+      "indexClose": 42043.09,
+      "indexChange": 791.08,
+      "indexPct": 1.92,
+      "statusText": "篩出 1 檔低估值潛力股",
+      "volumeText": "100% 純上市 (TWSE)",
+      "candidates": [
+        {
+          "code": "1477",
+          "name": "聚陽",
+          "market": "上市 (TWSE)",
+          "close": 265.0,
+          "changePct": 6.43,
+          "volumeLots": 5572,
+          "volRatio": 1.63,
+          "valuation": {
+            "forwardEps": 16.89,
+            "peRatio": 15.7,
+            "pegRatio": 1.11,
+            "fairValueRange": "253.4 ~ 371.6 元 (15~22x PE)",
+            "grade": "A (合理成長區)",
+            "verdict": "動態 PE 15.7x 尚在成長軌道，可沿頸線回踩佈局"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 251.0 元 (量增 1.63 倍)",
+          "entryZone": "247.2 ~ 254.8 (頸線 251.0)",
+          "entryLow": 247.2,
+          "entryHigh": 254.8,
+          "stopLoss": 238.4,
+          "targetPrice": "合理估值目標 371.6 元 / 波段延伸 416.2 元",
+          "score": 88,
+          "forbidReason": "若跌破突破頸線下緣 238.4 元代表假突破，嚴格停損離場"
+        }
+      ]
+    },
     {
       "date": "2026-12-02",
       "indexName": "臺灣加權指數 (純上市潛力股)",
@@ -249,17 +286,7 @@
       "statusText": "篩出 0 檔低估值潛力股",
       "volumeText": "100% 純上市 (TWSE)",
       "candidates": []
-    },
-    {
-      "date": "2026-11-26",
-      "indexName": "臺灣加權指數 (純上市潛力股)",
-      "indexClose": 39151.81,
-      "indexChange": 956.38,
-      "indexPct": 2.5,
-      "statusText": "篩出 0 檔低估值潛力股",
-      "volumeText": "100% 純上市 (TWSE)",
-      "candidates": []
     }
   ],
-  "lastUpdated": "2026-12-02 15:52:17 CST"
+  "lastUpdated": "2026-12-03 18:00:23 CST"
 }
