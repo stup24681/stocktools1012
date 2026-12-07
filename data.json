@@ -1,6 +1,16 @@
 {
   "TW": [
     {
+      "date": "2026-12-07",
+      "indexName": "臺灣加權指數",
+      "indexClose": 38886.28,
+      "indexChange": -2077.18,
+      "indexPct": -5.07,
+      "statusText": "-5.07%",
+      "volumeText": "證交所盤後結算",
+      "candidates": []
+    },
+    {
       "date": "2026-12-04",
       "indexName": "臺灣加權指數",
       "indexClose": 40963.46,
@@ -58,26 +68,26 @@
       "statusText": "+1.02%",
       "volumeText": "證交所盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-11-30",
-      "indexName": "臺灣加權指數",
-      "indexClose": 41119.55,
-      "indexChange": 1811.47,
-      "indexPct": 4.61,
-      "statusText": "+4.61%",
-      "volumeText": "證交所盤後結算",
-      "candidates": []
     }
   ],
   "US": [
     {
+      "date": "2026-12-07",
+      "indexName": "S&P 500 (SPY)",
+      "indexClose": 721.14,
+      "indexChange": -6.94,
+      "indexPct": -0.95,
+      "statusText": "-0.95%",
+      "volumeText": "美股盤後結算",
+      "candidates": []
+    },
+    {
       "date": "2026-12-04",
       "indexName": "S&P 500 (SPY)",
-      "indexClose": 728.48,
-      "indexChange": -10.7,
-      "indexPct": -1.45,
-      "statusText": "-1.45%",
+      "indexClose": 728.08,
+      "indexChange": -11.1,
+      "indexPct": -1.5,
+      "statusText": "-1.5%",
       "volumeText": "美股盤後結算",
       "candidates": []
     },
@@ -145,19 +155,72 @@
       "statusText": "+0.84%",
       "volumeText": "美股盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-11-30",
-      "indexName": "S&P 500 (SPY)",
-      "indexClose": 732.92,
-      "indexChange": 4.6,
-      "indexPct": 0.63,
-      "statusText": "+0.63%",
-      "volumeText": "美股盤後結算",
-      "candidates": []
     }
   ],
   "RS": [
+    {
+      "date": "2026-12-07",
+      "indexName": "臺灣加權指數 (純上市潛力股)",
+      "indexClose": 38886.28,
+      "indexChange": -2077.18,
+      "indexPct": -5.07,
+      "statusText": "篩出 2 檔低估值潛力股",
+      "volumeText": "100% 純上市 (TWSE)",
+      "candidates": [
+        {
+          "code": "3051",
+          "name": "力特",
+          "market": "上市 (TWSE)",
+          "close": 20.4,
+          "changePct": 6.53,
+          "volumeLots": 9582,
+          "volRatio": 25.0,
+          "valuation": {
+            "forwardEps": 1.98,
+            "peRatio": 10.3,
+            "pegRatio": 0.13,
+            "fairValueRange": "29.7 ~ 43.6 元 (15~22x PE)",
+            "grade": "S (低估高成長)",
+            "verdict": "動態 PE 10.3x 處於合理價值區，PEG 0.13 具安全邊際"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 20.6 元 (量增 25.0 倍)",
+          "entryZone": "20.3 ~ 20.9 (頸線 20.6)",
+          "entryLow": 20.3,
+          "entryHigh": 20.9,
+          "stopLoss": 19.6,
+          "targetPrice": "合理估值目標 43.6 元 / 波段延伸 48.8 元",
+          "score": 95,
+          "forbidReason": "若跌破突破頸線下緣 19.6 元代表假突破，嚴格停損離場"
+        },
+        {
+          "code": "3704",
+          "name": "合勤控",
+          "market": "上市 (TWSE)",
+          "close": 40.4,
+          "changePct": 3.59,
+          "volumeLots": 31844,
+          "volRatio": 4.26,
+          "valuation": {
+            "forwardEps": 3.28,
+            "peRatio": 12.3,
+            "pegRatio": 0.68,
+            "fairValueRange": "49.2 ~ 72.2 元 (15~22x PE)",
+            "grade": "S (低估高成長)",
+            "verdict": "動態 PE 12.3x 處於合理價值區，PEG 0.68 具安全邊際"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 40.45 元 (量增 4.26 倍)",
+          "entryZone": "39.8 ~ 41.1 (頸線 40.45)",
+          "entryLow": 39.8,
+          "entryHigh": 41.1,
+          "stopLoss": 38.4,
+          "targetPrice": "合理估值目標 72.2 元 / 波段延伸 80.9 元",
+          "score": 95,
+          "forbidReason": "若跌破突破頸線下緣 38.4 元代表假突破，嚴格停損離場"
+        }
+      ]
+    },
     {
       "date": "2026-12-04",
       "indexName": "臺灣加權指數 (純上市潛力股)",
@@ -409,17 +472,7 @@
           "forbidReason": "若跌破突破頸線下緣 59.7 元代表假突破，嚴格停損離場"
         }
       ]
-    },
-    {
-      "date": "2026-11-30",
-      "indexName": "臺灣加權指數 (純上市潛力股)",
-      "indexClose": 41119.55,
-      "indexChange": 1811.47,
-      "indexPct": 4.61,
-      "statusText": "篩出 0 檔低估值潛力股",
-      "volumeText": "100% 純上市 (TWSE)",
-      "candidates": []
     }
   ],
-  "lastUpdated": "2026-12-05 02:56:27 CST"
+  "lastUpdated": "2026-12-08 05:35:20 CST"
 }
