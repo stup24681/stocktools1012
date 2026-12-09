@@ -1,6 +1,35 @@
 {
   "TW": [
     {
+      "date": "2026-12-09",
+      "indexName": "臺灣加權指數",
+      "indexClose": 38633.29,
+      "indexChange": -343.52,
+      "indexPct": -0.88,
+      "statusText": "-0.88%",
+      "volumeText": "證交所盤後結算",
+      "candidates": [
+        {
+          "code": "6957",
+          "name": "裕慶-KY",
+          "market": "上市 (TWSE)",
+          "close": 528.0,
+          "changePct": 10.0,
+          "volumeLots": 1534,
+          "volRatio": 3.39,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "breakoutDetail": "20 交易日箱型動能突破 (平台 322.0 ~ 487.0)",
+          "entryZone": "444.8 ~ 458.3 (核心 449.3)",
+          "entryLow": 444.8,
+          "entryHigh": 458.3,
+          "stopLoss": 400.7,
+          "targetPrice": "第一停利 606.7 元 / 第二停利 652.0 元 (或跌破 5MA 移動停利)",
+          "score": 95,
+          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (400.7) 結構失效嚴禁抄底"
+        }
+      ]
+    },
+    {
       "date": "2026-12-08",
       "indexName": "臺灣加權指數",
       "indexClose": 38976.81,
@@ -131,19 +160,19 @@
       "statusText": "+1.92%",
       "volumeText": "證交所盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-12-02",
-      "indexName": "臺灣加權指數",
-      "indexClose": 41252.01,
-      "indexChange": -288.03,
-      "indexPct": -0.69,
-      "statusText": "-0.69%",
-      "volumeText": "證交所盤後結算",
-      "candidates": []
     }
   ],
   "US": [
+    {
+      "date": "2026-12-09",
+      "indexName": "S&P 500 (SPY)",
+      "indexClose": 724.75,
+      "indexChange": 0.39,
+      "indexPct": 0.05,
+      "statusText": "+0.05%",
+      "volumeText": "美股盤後結算",
+      "candidates": []
+    },
     {
       "date": "2026-12-08",
       "indexName": "S&P 500 (SPY)",
@@ -218,19 +247,72 @@
           "forbidReason": "跌破斐波 61.8% ($287.11) 結構失效嚴禁抄底"
         }
       ]
-    },
-    {
-      "date": "2026-12-02",
-      "indexName": "S&P 500 (SPY)",
-      "indexClose": 738.86,
-      "indexChange": -0.19,
-      "indexPct": -0.03,
-      "statusText": "-0.03%",
-      "volumeText": "美股盤後結算",
-      "candidates": []
     }
   ],
   "RS": [
+    {
+      "date": "2026-12-09",
+      "indexName": "臺灣加權指數 (純上市潛力股)",
+      "indexClose": 38633.29,
+      "indexChange": -343.52,
+      "indexPct": -0.88,
+      "statusText": "篩出 2 檔低估值潛力股",
+      "volumeText": "100% 純上市 (TWSE)",
+      "candidates": [
+        {
+          "code": "3051",
+          "name": "力特",
+          "market": "上市 (TWSE)",
+          "close": 23.95,
+          "changePct": 6.92,
+          "volumeLots": 15650,
+          "volRatio": 3.15,
+          "valuation": {
+            "forwardEps": 1.98,
+            "peRatio": 12.1,
+            "pegRatio": 0.15,
+            "fairValueRange": "29.7 ~ 43.6 元 (15~22x PE)",
+            "grade": "S (低估高成長)",
+            "verdict": "動態 PE 12.1x 處於合理價值區，PEG 0.15 具安全邊際"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 22.4 元 (量增 3.15 倍)",
+          "entryZone": "22.1 ~ 22.7 (頸線 22.4)",
+          "entryLow": 22.1,
+          "entryHigh": 22.7,
+          "stopLoss": 21.3,
+          "targetPrice": "合理估值目標 43.6 元 / 波段延伸 48.8 元",
+          "score": 95,
+          "forbidReason": "若跌破突破頸線下緣 21.3 元代表假突破，嚴格停損離場"
+        },
+        {
+          "code": "6919",
+          "name": "康霈*",
+          "market": "上市 (TWSE)",
+          "close": 80.1,
+          "changePct": 5.53,
+          "volumeLots": 19026,
+          "volRatio": 2.16,
+          "valuation": {
+            "forwardEps": 5.37,
+            "peRatio": 14.9,
+            "pegRatio": 0.83,
+            "fairValueRange": "80.5 ~ 118.1 元 (15~22x PE)",
+            "grade": "S (低估高成長)",
+            "verdict": "動態 PE 14.9x 處於合理價值區，PEG 0.83 具安全邊際"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 76.1 元 (量增 2.16 倍)",
+          "entryZone": "75.0 ~ 77.2 (頸線 76.1)",
+          "entryLow": 75.0,
+          "entryHigh": 77.2,
+          "stopLoss": 72.3,
+          "targetPrice": "合理估值目標 118.1 元 / 波段延伸 132.3 元",
+          "score": 95,
+          "forbidReason": "若跌破突破頸線下緣 72.3 元代表假突破，嚴格停損離場"
+        }
+      ]
+    },
     {
       "date": "2026-12-08",
       "indexName": "臺灣加權指數 (純上市潛力股)",
@@ -456,44 +538,7 @@
           "forbidReason": "若跌破突破頸線下緣 238.4 元代表假突破，嚴格停損離場"
         }
       ]
-    },
-    {
-      "date": "2026-12-02",
-      "indexName": "臺灣加權指數 (純上市潛力股)",
-      "indexClose": 41252.01,
-      "indexChange": -288.03,
-      "indexPct": -0.69,
-      "statusText": "篩出 1 檔低估值潛力股",
-      "volumeText": "100% 純上市 (TWSE)",
-      "candidates": [
-        {
-          "code": "1808",
-          "name": "潤隆",
-          "market": "上市 (TWSE)",
-          "close": 43.55,
-          "changePct": 4.06,
-          "volumeLots": 5342,
-          "volRatio": 1.94,
-          "valuation": {
-            "forwardEps": 2.13,
-            "peRatio": 20.4,
-            "pegRatio": 1.13,
-            "fairValueRange": "31.9 ~ 46.9 元 (15~22x PE)",
-            "grade": "A (合理成長區)",
-            "verdict": "動態 PE 20.4x 尚在成長軌道，可沿頸線回踩佈局"
-          },
-          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
-          "breakoutDetail": "提前突破 20 日頸線壓力 41.85 元 (量增 1.94 倍)",
-          "entryZone": "41.2 ~ 42.5 (頸線 41.85)",
-          "entryLow": 41.2,
-          "entryHigh": 42.5,
-          "stopLoss": 39.8,
-          "targetPrice": "合理估值目標 46.9 元 / 波段延伸 52.5 元",
-          "score": 88,
-          "forbidReason": "若跌破突破頸線下緣 39.8 元代表假突破，嚴格停損離場"
-        }
-      ]
     }
   ],
-  "lastUpdated": "2026-12-09 05:54:04 CST"
+  "lastUpdated": "2026-12-10 07:14:54 CST"
 }
