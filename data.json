@@ -1,6 +1,16 @@
 {
   "TW": [
     {
+      "date": "2026-12-11",
+      "indexName": "臺灣加權指數",
+      "indexClose": 36814.39,
+      "indexChange": -2065.73,
+      "indexPct": -5.31,
+      "statusText": "-5.31%",
+      "volumeText": "證交所盤後結算",
+      "candidates": []
+    },
+    {
       "date": "2026-12-10",
       "indexName": "臺灣加權指數",
       "indexClose": 38880.12,
@@ -131,38 +141,19 @@
       "statusText": "-5.07%",
       "volumeText": "證交所盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-12-04",
-      "indexName": "臺灣加權指數",
-      "indexClose": 40963.46,
-      "indexChange": -1079.63,
-      "indexPct": -2.57,
-      "statusText": "-2.57%",
-      "volumeText": "證交所盤後結算",
-      "candidates": [
-        {
-          "code": "6416",
-          "name": "瑞祺電通",
-          "market": "上市 (TWSE)",
-          "close": 134.0,
-          "changePct": 9.84,
-          "volumeLots": 4146,
-          "volRatio": 2.57,
-          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
-          "breakoutDetail": "20 交易日箱型動能突破 (平台 93.5 ~ 126.5)",
-          "entryZone": "117.3 ~ 120.9 (核心 118.5)",
-          "entryLow": 117.3,
-          "entryHigh": 120.9,
-          "stopLoss": 109.0,
-          "targetPrice": "第一停利 149.5 元 / 第二停利 159.5 元 (或跌破 5MA 移動停利)",
-          "score": 92,
-          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (109.0) 結構失效嚴禁抄底"
-        }
-      ]
     }
   ],
   "US": [
+    {
+      "date": "2026-12-11",
+      "indexName": "S&P 500 (SPY)",
+      "indexClose": NaN,
+      "indexChange": NaN,
+      "indexPct": NaN,
+      "statusText": "nan%",
+      "volumeText": "美股盤後結算",
+      "candidates": []
+    },
     {
       "date": "2026-12-10",
       "indexName": "S&P 500 (SPY)",
@@ -202,19 +193,19 @@
       "statusText": "-0.95%",
       "volumeText": "美股盤後結算",
       "candidates": []
-    },
-    {
-      "date": "2026-12-04",
-      "indexName": "S&P 500 (SPY)",
-      "indexClose": 728.08,
-      "indexChange": -11.1,
-      "indexPct": -1.5,
-      "statusText": "-1.5%",
-      "volumeText": "美股盤後結算",
-      "candidates": []
     }
   ],
   "RS": [
+    {
+      "date": "2026-12-11",
+      "indexName": "臺灣加權指數 (純上市潛力股)",
+      "indexClose": 36814.39,
+      "indexChange": -2065.73,
+      "indexPct": -5.31,
+      "statusText": "篩出 0 檔低估值潛力股",
+      "volumeText": "100% 純上市 (TWSE)",
+      "candidates": []
+    },
     {
       "date": "2026-12-10",
       "indexName": "臺灣加權指數 (純上市潛力股)",
@@ -414,96 +405,7 @@
           "forbidReason": "若跌破突破頸線下緣 38.4 元代表假突破，嚴格停損離場"
         }
       ]
-    },
-    {
-      "date": "2026-12-04",
-      "indexName": "臺灣加權指數 (純上市潛力股)",
-      "indexClose": 40963.46,
-      "indexChange": -1079.63,
-      "indexPct": -2.57,
-      "statusText": "篩出 3 檔低估值潛力股",
-      "volumeText": "100% 純上市 (TWSE)",
-      "candidates": [
-        {
-          "code": "3704",
-          "name": "合勤控",
-          "market": "上市 (TWSE)",
-          "close": 39.0,
-          "changePct": 5.41,
-          "volumeLots": 21700,
-          "volRatio": 6.42,
-          "valuation": {
-            "forwardEps": 3.28,
-            "peRatio": 11.9,
-            "pegRatio": 0.66,
-            "fairValueRange": "49.2 ~ 72.2 元 (15~22x PE)",
-            "grade": "S (低估高成長)",
-            "verdict": "動態 PE 11.9x 處於合理價值區，PEG 0.66 具安全邊際"
-          },
-          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
-          "breakoutDetail": "提前突破 20 日頸線壓力 38.5 元 (量增 6.42 倍)",
-          "entryZone": "37.9 ~ 39.1 (頸線 38.5)",
-          "entryLow": 37.9,
-          "entryHigh": 39.1,
-          "stopLoss": 36.6,
-          "targetPrice": "合理估值目標 72.2 元 / 波段延伸 80.9 元",
-          "score": 95,
-          "forbidReason": "若跌破突破頸線下緣 36.6 元代表假突破，嚴格停損離場"
-        },
-        {
-          "code": "2480",
-          "name": "敦陽科",
-          "market": "上市 (TWSE)",
-          "close": 207.0,
-          "changePct": 6.7,
-          "volumeLots": 6129,
-          "volRatio": 10.14,
-          "valuation": {
-            "forwardEps": 10.26,
-            "peRatio": 20.2,
-            "pegRatio": 0.73,
-            "fairValueRange": "153.9 ~ 225.8 元 (15~22x PE)",
-            "grade": "S (低估高成長)",
-            "verdict": "動態 PE 20.2x 處於合理價值區，PEG 0.73 具安全邊際"
-          },
-          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
-          "breakoutDetail": "提前突破 20 日頸線壓力 198.0 元 (量增 10.14 倍)",
-          "entryZone": "195.0 ~ 201.0 (頸線 198.0)",
-          "entryLow": 195.0,
-          "entryHigh": 201.0,
-          "stopLoss": 188.1,
-          "targetPrice": "合理估值目標 225.7 元 / 波段延伸 252.8 元",
-          "score": 95,
-          "forbidReason": "若跌破突破頸線下緣 188.1 元代表假突破，嚴格停損離場"
-        },
-        {
-          "code": "6526",
-          "name": "達發",
-          "market": "上市 (TWSE)",
-          "close": 755.0,
-          "changePct": 3.28,
-          "volumeLots": 4495,
-          "volRatio": 5.29,
-          "valuation": {
-            "forwardEps": 29.24,
-            "peRatio": 25.8,
-            "pegRatio": 1.13,
-            "fairValueRange": "438.7 ~ 643.4 元 (15~22x PE)",
-            "grade": "A (合理成長區)",
-            "verdict": "動態 PE 25.8x 尚在成長軌道，可沿頸線回踩佈局"
-          },
-          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
-          "breakoutDetail": "提前突破 20 日頸線壓力 757.0 元 (量增 5.29 倍)",
-          "entryZone": "745.6 ~ 768.4 (頸線 757.0)",
-          "entryLow": 745.6,
-          "entryHigh": 768.4,
-          "stopLoss": 719.1,
-          "targetPrice": "合理估值目標 643.3 元 / 波段延伸 968.0 元",
-          "score": 88,
-          "forbidReason": "若跌破突破頸線下緣 719.1 元代表假突破，嚴格停損離場"
-        }
-      ]
     }
   ],
-  "lastUpdated": "2026-12-11 12:01:51 CST"
+  "lastUpdated": "2026-12-12 09:19:04 CST"
 }
