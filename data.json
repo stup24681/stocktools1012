@@ -147,12 +147,30 @@
     {
       "date": "2026-12-11",
       "indexName": "S&P 500 (SPY)",
-      "indexClose": NaN,
-      "indexChange": NaN,
-      "indexPct": NaN,
-      "statusText": "nan%",
+      "indexClose": 705.29,
+      "indexChange": 1.79,
+      "indexPct": 0.25,
+      "statusText": "+0.25%",
       "volumeText": "美股盤後結算",
-      "candidates": []
+      "candidates": [
+        {
+          "code": "SHOP",
+          "name": "SHOP",
+          "market": "美股 (US)",
+          "close": 161.28,
+          "changePct": 10.31,
+          "volRatio": 9.54,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列",
+          "breakoutDetail": "突破 20 日箱型平台 (122.83 ~ 157.27)",
+          "entryZone": "145.12 ~ 149.52 (核心 146.59)",
+          "entryLow": 145.12,
+          "entryHigh": 149.52,
+          "stopLoss": 137.52,
+          "targetPrice": "TP1: $175.97 / TP2: $191.71",
+          "score": 92,
+          "forbidReason": "跌破斐波 61.8% ($137.52) 結構失效嚴禁抄底"
+        }
+      ]
     },
     {
       "date": "2026-12-10",
@@ -407,5 +425,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-12-12 09:19:04 CST"
+  "lastUpdated": "2026-12-12 11:13:27 CST"
 }
