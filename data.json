@@ -110,6 +110,16 @@
   ],
   "US": [
     {
+      "date": "2026-12-15",
+      "indexName": "S&P 500 (SPY)",
+      "indexClose": NaN,
+      "indexChange": NaN,
+      "indexPct": NaN,
+      "statusText": "nan%",
+      "volumeText": "美股盤後結算",
+      "candidates": []
+    },
+    {
       "date": "2026-12-14",
       "indexName": "S&P 500 (SPY)",
       "indexClose": 697.43,
@@ -164,16 +174,6 @@
       "indexChange": 0.39,
       "indexPct": 0.05,
       "statusText": "+0.05%",
-      "volumeText": "美股盤後結算",
-      "candidates": []
-    },
-    {
-      "date": "2026-12-08",
-      "indexName": "S&P 500 (SPY)",
-      "indexClose": 724.36,
-      "indexChange": 3.22,
-      "indexPct": 0.45,
-      "statusText": "+0.45%",
       "volumeText": "美股盤後結算",
       "candidates": []
     }
@@ -390,5 +390,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-12-15 15:33:15 CST"
+  "lastUpdated": "2026-12-16 11:35:15 CST"
 }
