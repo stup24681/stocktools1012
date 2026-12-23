@@ -1,6 +1,107 @@
 {
   "TW": [
     {
+      "date": "2026-12-23",
+      "indexName": "臺灣加權指數",
+      "indexClose": 37271.13,
+      "indexChange": -1396.36,
+      "indexPct": -3.61,
+      "statusText": "-3.61%",
+      "volumeText": "證交所盤後結算",
+      "candidates": [
+        {
+          "code": "5388",
+          "name": "中磊",
+          "market": "上市 (TWSE)",
+          "close": 102.0,
+          "changePct": 9.44,
+          "volumeLots": 100928,
+          "volRatio": 6.84,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "breakoutDetail": "20 交易日箱型動能突破 (平台 65.5 ~ 93.2)",
+          "entryZone": "87.2 ~ 89.9 (核心 88.1)",
+          "entryLow": 87.2,
+          "entryHigh": 89.9,
+          "stopLoss": 79.4,
+          "targetPrice": "第一停利 115.9 元 / 第二停利 120.9 元 (或跌破 5MA 移動停利)",
+          "score": 100,
+          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (79.4) 結構失效嚴禁抄底"
+        },
+        {
+          "code": "3596",
+          "name": "智易",
+          "market": "上市 (TWSE)",
+          "close": 208.0,
+          "changePct": 9.76,
+          "volumeLots": 25211,
+          "volRatio": 4.41,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "breakoutDetail": "20 交易日箱型動能突破 (平台 128.5 ~ 189.5)",
+          "entryZone": "175.8 ~ 181.2 (核心 177.6)",
+          "entryLow": 175.8,
+          "entryHigh": 181.2,
+          "stopLoss": 158.9,
+          "targetPrice": "第一停利 238.4 元 / 第二停利 250.5 元 (或跌破 5MA 移動停利)",
+          "score": 98,
+          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (158.9) 結構失效嚴禁抄底"
+        },
+        {
+          "code": "6446",
+          "name": "藥華藥",
+          "market": "上市 (TWSE)",
+          "close": 1445.0,
+          "changePct": 9.06,
+          "volumeLots": 11160,
+          "volRatio": 5.5,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "breakoutDetail": "20 交易日箱型動能突破 (平台 1045.0 ~ 1350.0)",
+          "entryZone": "1279.3 ~ 1318.0 (核心 1292.2)",
+          "entryLow": 1279.3,
+          "entryHigh": 1318.0,
+          "stopLoss": 1197.8,
+          "targetPrice": "第一停利 1597.8 元 / 第二停利 1655.0 元 (或跌破 5MA 移動停利)",
+          "score": 100,
+          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (1197.8) 結構失效嚴禁抄底"
+        },
+        {
+          "code": "6550",
+          "name": "北極星藥業-KY",
+          "market": "上市 (TWSE)",
+          "close": 20.9,
+          "changePct": 10.0,
+          "volumeLots": 6126,
+          "volRatio": 2.08,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "breakoutDetail": "20 交易日箱型動能突破 (平台 10.55 ~ 19.0)",
+          "entryZone": "16.7 ~ 17.2 (核心 16.9)",
+          "entryLow": 16.7,
+          "entryHigh": 17.2,
+          "stopLoss": 14.5,
+          "targetPrice": "第一停利 24.9 元 / 第二停利 27.4 元 (或跌破 5MA 移動停利)",
+          "score": 91,
+          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (14.5) 結構失效嚴禁抄底"
+        },
+        {
+          "code": "6214",
+          "name": "精誠",
+          "market": "上市 (TWSE)",
+          "close": 235.0,
+          "changePct": 9.81,
+          "volumeLots": 6019,
+          "volRatio": 2.9,
+          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
+          "breakoutDetail": "20 交易日箱型動能突破 (平台 167.0 ~ 214.5)",
+          "entryZone": "206.9 ~ 213.2 (核心 209.0)",
+          "entryLow": 206.9,
+          "entryHigh": 213.2,
+          "stopLoss": 193.0,
+          "targetPrice": "第一停利 261.0 元 / 第二停利 262.0 元 (或跌破 5MA 移動停利)",
+          "score": 93,
+          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (193.0) 結構失效嚴禁抄底"
+        }
+      ]
+    },
+    {
       "date": "2026-12-22",
       "indexName": "臺灣加權指數",
       "indexClose": 38667.49,
@@ -349,63 +450,16 @@
           "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (72.7) 結構失效嚴禁抄底"
         }
       ]
-    },
-    {
-      "date": "2026-12-16",
-      "indexName": "臺灣加權指數",
-      "indexClose": 36866.52,
-      "indexChange": 764.46,
-      "indexPct": 2.12,
-      "statusText": "+2.12%",
-      "volumeText": "證交所盤後結算",
-      "candidates": [
-        {
-          "code": "6614",
-          "name": "資拓宏宇",
-          "market": "上市 (TWSE)",
-          "close": 74.2,
-          "changePct": 9.93,
-          "volumeLots": 25430,
-          "volRatio": 2.44,
-          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
-          "breakoutDetail": "20 交易日箱型動能突破 (平台 34.5 ~ 67.5)",
-          "entryZone": "58.4 ~ 60.2 (核心 59.0)",
-          "entryLow": 58.4,
-          "entryHigh": 60.2,
-          "stopLoss": 49.7,
-          "targetPrice": "第一停利 89.4 元 / 第二停利 100.5 元 (或跌破 5MA 移動停利)",
-          "score": 92,
-          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (49.7) 結構失效嚴禁抄底"
-        },
-        {
-          "code": "8926",
-          "name": "台汽電",
-          "market": "上市 (TWSE)",
-          "close": 51.9,
-          "changePct": 9.96,
-          "volumeLots": 14242,
-          "volRatio": 7.93,
-          "maStructure": "5MA > 10MA > 20MA 強勢多頭排列，20MA 向上",
-          "breakoutDetail": "20 交易日箱型動能突破 (平台 41.4 ~ 49.0)",
-          "entryZone": "47.4 ~ 48.9 (核心 47.9)",
-          "entryLow": 47.4,
-          "entryHigh": 48.9,
-          "stopLoss": 45.4,
-          "targetPrice": "第一停利 55.9 元 / 第二停利 56.6 元 (或跌破 5MA 移動停利)",
-          "score": 100,
-          "forbidReason": "剛大漲 ≥8.5% 嚴禁追高；若跌破斐波 61.8% (45.4) 結構失效嚴禁抄底"
-        }
-      ]
     }
   ],
   "US": [
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "indexName": "S&P 500 (SPY)",
-      "indexClose": 724.81,
-      "indexChange": -6.67,
-      "indexPct": -0.91,
-      "statusText": "-0.91%",
+      "indexClose": 729.22,
+      "indexChange": -2.26,
+      "indexPct": -0.31,
+      "statusText": "-0.31%",
       "volumeText": "美股盤後結算",
       "candidates": []
     },
@@ -469,6 +523,69 @@
     }
   ],
   "RS": [
+    {
+      "date": "2026-12-23",
+      "indexName": "臺灣加權指數 (純上市潛力股)",
+      "indexClose": 37271.13,
+      "indexChange": -1396.36,
+      "indexPct": -3.61,
+      "statusText": "篩出 2 檔低估值潛力股",
+      "volumeText": "100% 純上市 (TWSE)",
+      "candidates": [
+        {
+          "code": "3023",
+          "name": "信邦",
+          "market": "上市 (TWSE)",
+          "close": 315.0,
+          "changePct": 3.96,
+          "volumeLots": 5808,
+          "volRatio": 3.73,
+          "valuation": {
+            "forwardEps": 17.34,
+            "peRatio": 18.2,
+            "pegRatio": 0.75,
+            "fairValueRange": "260.1 ~ 381.5 元 (15~22x PE)",
+            "grade": "S (低估高成長)",
+            "verdict": "動態 PE 18.2x 處於合理價值區，PEG 0.75 具安全邊際"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 310.0 元 (量增 3.73 倍)",
+          "entryZone": "305.4 ~ 314.6 (頸線 310.0)",
+          "entryLow": 305.4,
+          "entryHigh": 314.6,
+          "stopLoss": 294.5,
+          "targetPrice": "合理估值目標 381.5 元 / 波段延伸 427.3 元",
+          "score": 95,
+          "forbidReason": "若跌破突破頸線下緣 294.5 元代表假突破，嚴格停損離場"
+        },
+        {
+          "code": "6472",
+          "name": "保瑞",
+          "market": "上市 (TWSE)",
+          "close": 372.0,
+          "changePct": 4.64,
+          "volumeLots": 2453,
+          "volRatio": 1.72,
+          "valuation": {
+            "forwardEps": 26.61,
+            "peRatio": 14.0,
+            "pegRatio": 0.78,
+            "fairValueRange": "399.2 ~ 585.5 元 (15~22x PE)",
+            "grade": "S (低估高成長)",
+            "verdict": "動態 PE 14.0x 處於合理價值區，PEG 0.78 具安全邊際"
+          },
+          "maStructure": "守穩月線 (20MA) 與季線 (60MA)，相對大盤抗跌領先發動",
+          "breakoutDetail": "提前突破 20 日頸線壓力 364.5 元 (量增 1.72 倍)",
+          "entryZone": "359.0 ~ 370.0 (頸線 364.5)",
+          "entryLow": 359.0,
+          "entryHigh": 370.0,
+          "stopLoss": 346.3,
+          "targetPrice": "合理估值目標 585.4 元 / 波段延伸 655.6 元",
+          "score": 95,
+          "forbidReason": "若跌破突破頸線下緣 346.3 元代表假突破，嚴格停損離場"
+        }
+      ]
+    },
     {
       "date": "2026-12-22",
       "indexName": "臺灣加權指數 (純上市潛力股)",
@@ -928,17 +1045,7 @@
           "forbidReason": "若跌破突破頸線下緣 269.3 元代表假突破，嚴格停損離場"
         }
       ]
-    },
-    {
-      "date": "2026-12-16",
-      "indexName": "臺灣加權指數 (純上市潛力股)",
-      "indexClose": 36866.52,
-      "indexChange": 764.46,
-      "indexPct": 2.12,
-      "statusText": "篩出 0 檔低估值潛力股",
-      "volumeText": "100% 純上市 (TWSE)",
-      "candidates": []
     }
   ],
-  "lastUpdated": "2026-12-23 01:29:53 CST"
+  "lastUpdated": "2026-12-23 23:38:05 CST"
 }
