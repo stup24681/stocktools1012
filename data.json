@@ -402,8 +402,8 @@
     {
       "date": "2026-12-28",
       "indexName": "S&P 500 (SPY)",
-      "indexClose": 738.48,
-      "indexChange": -1.75,
+      "indexClose": 738.45,
+      "indexChange": -1.78,
       "indexPct": -0.24,
       "statusText": "-0.24%",
       "volumeText": "美股盤後結算",
@@ -1001,5 +1001,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-12-29 02:46:35 CST"
+  "lastUpdated": "2026-12-29 04:44:37 CST"
 }
